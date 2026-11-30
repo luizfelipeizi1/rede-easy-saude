@@ -1,0 +1,205 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}Estoque{% endblock %} — Rede Easy Saúde</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=4"/>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+{% if user.is_authenticated %}
+
+<!-- Overlay mobile -->
+<div id="sidebar-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:150;transition:.2s"
+  onclick="this.style.display='none';document.querySelector('.sidebar').classList.remove('open')"></div>
+<script>
+  document.getElementById('sidebar-overlay').addEventListener('click',function(){
+    this.style.display='none';
+    document.querySelector('.sidebar').classList.remove('open');
+  });
+  document.addEventListener('DOMContentLoaded',function(){});
+</script>
+
+<!-- ══════════════════════════════════════════════
+     SIDEBAR
+══════════════════════════════════════════════ -->
+<aside class="sidebar" id="sidebar">
+
+  <div class="sidebar-brand">
+    <div class="sidebar-brand-logo">
+      <img src="https://i.postimg.cc/3xmMVBDY/1000119842.jpg"
+           alt="Rede Easy Saúde"
+           onerror="this.style.display='none';this.parentElement.innerHTML='<svg viewBox=\'0 0 44 44\' width=\'36\' height=\'36\'><rect width=\'44\' height=\'44\' rx=\'6\' fill=\'%233AAEE0\'/><rect x=\'10\' y=\'20\' width=\'24\' height=\'18\' rx=\'2\' fill=\'white\'/><rect x=\'19\' y=\'10\' width=\'6\' height=\'10\' rx=\'1\' fill=\'white\'/><rect x=\'20.5\' y=\'11\' width=\'1.5\' height=\'7\' fill=\'%233AAEE0\'/><rect x=\'19\' y=\'14.5\' width=\'6\' height=\'1.5\' fill=\'%233AAEE0\'/><rect x=\'13\' y=\'23\' width=\'5\' height=\'5\' rx=\'1\' fill=\'%233AAEE0\'/><rect x=\'21\' y=\'23\' width=\'5\' height=\'5\' rx=\'1\' fill=\'%233AAEE0\'/><rect x=\'17\' y=\'31\' width=\'10\' height=\'7\' rx=\'1\' fill=\'%233AAEE0\'/></svg>'"/>
+    </div>
+    <div class="sidebar-brand-text">
+      <div class="nome">REDE EASY</div>
+      <div class="saude">SAÚDE</div>
+    </div>
+  </div>
+
+  <div class="sidebar-divider"></div>
+
+  <div class="sidebar-scroll">
+
+    <div class="nav-section-label">Principal</div>
+
+    <a href="{% url 'dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      Dashboard
+    </a>
+
+    <a href="{% url 'estoque' %}" class="nav-link {% if request.resolver_match.url_name == 'estoque' %}active{% endif %}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8"/></svg>
+      Acompanhamento
+      {% if produtos_criticos_count and produtos_criticos_count > 0 %}
+        <span class="nav-badge">{{ produtos_criticos_count }}</span>
+      {% endif %}
+    </a>
+
+    <div class="nav-section-label">Produtos</div>
+
+    <a href="{% url 'produto_list' %}" class="nav-link {% if request.resolver_match.url_name in 'produto_list,produto_detail' %}active{% endif %}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+      Todos os Produtos
+    </a>
+
+    <a href="{% url 'produto_create' %}" class="nav-link {% if request.resolver_match.url_name == 'produto_create' %}active{% endif %}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg>
+      Cadastrar Produto
+    </a>
+
+    <div class="nav-section-label">Movimentações</div>
+
+    <a href="{% url 'movimentacao_list' %}" class="nav-link {% if request.resolver_match.url_name == 'movimentacao_list' %}active{% endif %}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 7h12m0 0l-4-4m4 4l-4 4M4 17h12m0 0l-4 4m4-4l-4-4"/></svg>
+      Histórico
+    </a>
+
+    <a href="{% url 'movimentacao_create' %}" class="nav-link {% if request.resolver_match.url_name == 'movimentacao_create' %}active{% endif %}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+      Nova Movimentação
+    </a>
+
+    {% if user.is_gestor or user.is_superuser %}
+    <div class="nav-section-label">Gestão</div>
+
+    <a href="{% url 'relatorio' %}" class="nav-link {% if request.resolver_match.url_name == 'relatorio' %}active{% endif %}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+      Relatórios
+    </a>
+
+    <a href="{% url 'usuario_list' %}" class="nav-link {% if 'usuario' in request.resolver_match.url_name %}active{% endif %}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+      Usuários
+    </a>
+    {% endif %}
+
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="user-avatar">{{ user.first_name|first|upper }}{{ user.last_name|first|upper }}</div>
+      <div style="min-width:0;flex:1">
+        <div class="user-name">{{ user.get_full_name|default:user.username|truncatechars:20 }}</div>
+        <div class="user-role {% if user.is_gestor or user.is_superuser %}gestor{% endif %}">
+          {% if user.is_superuser %}Administrador{% else %}{{ user.get_perfil_display }}{% endif %}
+        </div>
+      </div>
+    </div>
+    <a href="{% url 'logout' %}" class="btn-logout">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+      Sair da conta
+    </a>
+  </div>
+</aside>
+
+<!-- ══════════════════════════════════════════════
+     MAIN
+══════════════════════════════════════════════ -->
+<div class="main-wrapper">
+
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-title">{% block page_title %}{% endblock %}</div>
+      <div class="topbar-breadcrumb">{% block breadcrumb %}Rede Easy Saúde · Gestão de Estoque{% endblock %}</div>
+    </div>
+
+    <div class="topbar-actions">
+      {% if produtos_criticos_count and produtos_criticos_count > 0 %}
+      <a href="{% url 'estoque' %}?criticos=1" class="topbar-alert">
+        <div class="topbar-alert-icon">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2.5L2 20.5h20L12 2.5z" fill="white" stroke="white" stroke-width=".5" stroke-linejoin="round"/>
+            <rect x="11.1" y="9" width="1.8" height="6.5" rx=".9" fill="#EF4444"/>
+            <circle cx="12" cy="17.5" r="1" fill="#EF4444"/>
+          </svg>
+        </div>
+        <div class="topbar-alert-text">
+          <span class="topbar-alert-label">{{ produtos_criticos_count }} crítico{{ produtos_criticos_count|pluralize }}</span>
+          <span class="topbar-alert-sub">Ver estoque →</span>
+        </div>
+      </a>
+      {% endif %}
+      {% block topbar_actions %}{% endblock %}
+    </div>
+  </header>
+
+  <!-- Conteúdo -->
+  <main class="page-content">
+
+    <!-- Mensagens do Django -->
+    {% if messages %}
+    <div class="messages-container">
+      {% for msg in messages %}
+        {% if 'error' in msg.tags or 'danger' in msg.tags %}
+        <div class="alert alert-error fade-in" data-auto-dismiss>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
+          <span>{{ msg }}</span>
+          <button class="alert-close" type="button">×</button>
+        </div>
+        {% elif 'warning' in msg.tags %}
+        <div class="alert alert-warning fade-in" data-auto-dismiss>
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="18" height="18" style="flex-shrink:0;margin-top:1px">
+            <path d="M12 3L2 20h20L12 3z" fill="#F59E0B" stroke="#D97706" stroke-width=".8" stroke-linejoin="round"/>
+            <rect x="11.15" y="9.5" width="1.7" height="5.5" rx=".85" fill="white"/>
+            <circle cx="12" cy="17" r="1" fill="white"/>
+          </svg>
+          <span>{{ msg }}</span>
+          <button class="alert-close" type="button">×</button>
+        </div>
+        {% elif 'success' in msg.tags %}
+        <div class="alert alert-success fade-in" data-auto-dismiss>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14M22 4L12 14.01l-3-3"/></svg>
+          <span>{{ msg }}</span>
+          <button class="alert-close" type="button">×</button>
+        </div>
+        {% else %}
+        <div class="alert alert-info fade-in" data-auto-dismiss>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          <span>{{ msg }}</span>
+          <button class="alert-close" type="button">×</button>
+        </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+{% else %}
+  {% block full_page %}{% endblock %}
+{% endif %}
+
+<script src="{% static 'js/main.js' %}?v=3"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

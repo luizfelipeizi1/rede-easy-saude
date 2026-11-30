@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ titulo }}{% endblock %}
+{% block page_title %}{{ titulo }}{% endblock %}
+{% block breadcrumb %}Usuários / {{ titulo }}{% endblock %}
+
+{% block content %}
+<div style="display:grid;grid-template-columns:1fr 260px;gap:20px;align-items:start;max-width:860px">
+
+  <!-- Formulário -->
+  <div class="card fade-in">
+    <div class="card-header">
+      <span class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/>
+        </svg>
+        {{ titulo }}
+      </span>
+      <a href="{% url 'usuario_list' %}" class="btn btn-ghost btn-sm">← Voltar</a>
+    </div>
+    <div class="card-body">
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-error" style="margin-bottom:16px">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
+            {{ form.non_field_errors|first }}
+          </div>
+        {% endif %}
+
+        <!-- Nome + Sobrenome -->
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="{{ form.first_name.id_for_label }}">
+              Nome <span class="required">*</span>
+            </label>
+            {{ form.first_name }}
+            {% if form.first_name.errors %}<div class="form-error">{{ form.first_name.errors|first }}</div>{% endif %}
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="{{ form.last_name.id_for_label }}">
+              Sobrenome <span class="required">*</span>
+            </label>
+            {{ form.last_name }}
+            {% if form.last_name.errors %}<div class="form-error">{{ form.last_name.errors|first }}</div>{% endif %}
+          </div>
+        </div>
+
+        <!-- E-mail + Login -->
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="{{ form.email.id_for_label }}">
+              E-mail <span class="required">*</span>
+            </label>
+            {{ form.email }}
+            {% if form.email.errors %}<div class="form-error">{{ form.email.errors|first }}</div>{% endif %}
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="{{ form.username.id_for_label }}">
+              Login <span class="required">*</span>
+            </label>
+            {{ form.username }}
+            {% if form.username.errors %}<div class="form-error">{{ form.username.errors|first }}</div>{% endif %}
+          </div>
+        </div>
+
+        <!-- CPF + Perfil -->
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="{{ form.cpf.id_for_label }}">CPF</label>
+            {{ form.cpf }}
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="{{ form.perfil.id_for_label }}">
+              Perfil <span class="required">*</span>
+            </label>
+            {{ form.perfil }}
+            <div class="form-hint">Define o nível de acesso no sistema.</div>
+          </div>
+        </div>
+
+        <!-- Senha -->
+        <div class="form-group">
+          <label class="form-label" for="{{ form.password.id_for_label }}">Senha</label>
+          {{ form.password }}
+          <div class="form-hint">{{ form.password.help_text }}</div>
+          {% if form.password.errors %}<div class="form-error">{{ form.password.errors|first }}</div>{% endif %}
+        </div>
+
+        <!-- Ativo (só aparece ao editar) -->
+        {% if usuario %}
+        <div class="form-group" style="padding:12px 14px;background:var(--bg);border-radius:var(--radius);border:1px solid var(--border)">
+          <div class="form-check">
+            {{ form.is_active }}
+            <label class="form-check-label" for="{{ form.is_active.id_for_label }}">
+              <strong>{{ form.is_active.label }}</strong> — desativar impede o login
+            </label>
+          </div>
+        </div>
+        {% endif %}
+
+        <div class="form-actions">
+          <a href="{% url 'usuario_list' %}" class="btn btn-secondary">Cancelar</a>
+          <button type="submit" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+              <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2zM17 21v-8H7v8M7 3v5h8"/>
+            </svg>
+            Salvar Usuário
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Painel lateral -->
+  <div style="display:flex;flex-direction:column;gap:14px">
+
+    <!-- Perfis -->
+    <div class="card fade-in">
+      <div class="card-header"><span class="card-title">Perfis de Acesso</span></div>
+      <div class="card-body" style="padding:14px;display:flex;flex-direction:column;gap:10px">
+
+        <div style="padding:12px;background:var(--azul-light);border-radius:var(--radius);border-left:3px solid var(--azul)">
+          <div style="font-size:.82rem;font-weight:700;color:var(--azul-dark);margin-bottom:4px">Gestor</div>
+          <div style="font-size:.76rem;color:var(--cinza);line-height:1.4">
+            Acesso completo: relatórios, gerenciar usuários, desativar produtos.
+          </div>
+        </div>
+
+        <div style="padding:12px;background:var(--roxo-light);border-radius:var(--radius);border-left:3px solid var(--roxo)">
+          <div style="font-size:.82rem;font-weight:700;color:#5B21B6;margin-bottom:4px">Responsável pelo Estoque</div>
+          <div style="font-size:.76rem;color:var(--cinza);line-height:1.4">
+            Registra movimentações e consulta o estoque. Sem acesso a relatórios e usuários.
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="alert alert-info" style="border-radius:var(--radius-lg);box-shadow:none">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="17" height="17" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+      <div style="font-size:.8rem;line-height:1.5">
+        O login é feito pelo <strong>e-mail</strong> do usuário, não pelo nome de login.
+      </div>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}

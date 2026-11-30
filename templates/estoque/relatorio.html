@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+
+{% block title %}Relatórios{% endblock %}
+{% block page_title %}Relatório de Movimentações{% endblock %}
+{% block breadcrumb %}UC-5 · Gerar e exportar relatórios por período{% endblock %}
+
+{% block content %}
+
+<div style="display:grid;grid-template-columns:320px 1fr;gap:20px;align-items:start">
+
+  <!-- Filtros -->
+  <div class="card fade-in" style="position:sticky;top:82px">
+    <div class="card-header">
+      <span class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"/></svg>
+        Filtros
+      </span>
+    </div>
+    <div class="card-body">
+      <form method="get" novalidate id="filtro-form">
+        <div class="form-group">
+          <label class="form-label">{{ form.data_inicio.label }}</label>
+          {{ form.data_inicio }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">{{ form.data_fim.label }}</label>
+          {{ form.data_fim }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">{{ form.produto.label }}</label>
+          {{ form.produto }}
+        </div>
+        <div class="form-group">
+          <label class="form-label">{{ form.tipo.label }}</label>
+          {{ form.tipo }}
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;padding-top:4px">
+          <button type="submit" class="btn btn-primary btn-block">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="15" height="15"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            Consultar
+          </button>
+          <a href="{% url 'relatorio' %}" class="btn btn-ghost btn-block">Limpar filtros</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Resultados -->
+  <div>
+    {% if movs is not None %}
+
+      {% if movs %}
+      <div class="card fade-in">
+        <div class="card-header">
+          <div>
+            <span class="card-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              Resultado
+            </span>
+            <span style="font-size:.8rem;color:var(--cinza);margin-left:8px;font-weight:400">{{ total }} registro(s) encontrado(s)</span>
+          </div>
+          <div class="d-flex gap-2">
+            <a href="{% url 'relatorio_exportar' 'csv' %}?{{ request.GET.urlencode }}" class="btn btn-secondary btn-sm">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z"/><path d="M14 2v6h6"/></svg>
+              CSV
+            </a>
+            <a href="{% url 'relatorio_exportar' 'pdf' %}?{{ request.GET.urlencode }}" class="btn btn-primary btn-sm">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z"/><path d="M14 2v6h6M12 18v-6M9 15l3 3 3-3"/></svg>
+              Exportar PDF
+            </a>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Data/Hora</th>
+                <th>Produto</th>
+                <th>SKU</th>
+                <th>Tipo</th>
+                <th>Quantidade</th>
+                <th>Usuário</th>
+                <th>Observação</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for mov in movs %}
+              <tr>
+                <td style="color:var(--cinza-light);font-size:.78rem">{{ forloop.counter }}</td>
+                <td style="white-space:nowrap;font-size:.82rem">{{ mov.data_hora|date:"d/m/Y H:i" }}</td>
+                <td>
+                  <a href="{% url 'produto_detail' mov.produto.pk %}" style="color:var(--preto);text-decoration:none;font-weight:500">
+                    {{ mov.produto.nome }}
+                  </a>
+                </td>
+                <td style="font-family:monospace;font-size:.78rem;color:var(--cinza-light)">{{ mov.produto.codigo_sku|default:"—" }}</td>
+                <td>
+                  {% if mov.tipo == 'ENTRADA' %}
+                    <span class="badge badge-entrada"><span class="badge-dot"></span>Entrada</span>
+                  {% elif mov.tipo == 'SAIDA' %}
+                    <span class="badge badge-saida"><span class="badge-dot"></span>Saída</span>
+                  {% else %}
+                    <span class="badge badge-ajuste"><span class="badge-dot"></span>Ajuste</span>
+                  {% endif %}
+                </td>
+                <td><strong>{{ mov.quantidade }}</strong></td>
+                <td style="font-size:.82rem">{{ mov.usuario.get_full_name|default:mov.usuario.username }}</td>
+                <td style="font-size:.78rem;color:var(--cinza)">{{ mov.observacao|default:"—"|truncatechars:40 }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {% else %}
+      <div class="card fade-in">
+        <div class="empty-state" style="padding:60px 20px">
+          <div class="empty-state-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></div>
+          <h3>Nenhuma movimentação encontrada</h3>
+          <p>Sem registros para o período e filtros selecionados.</p>
+        </div>
+      </div>
+      {% endif %}
+
+    {% else %}
+    <div class="card fade-in">
+      <div class="card-body" style="padding:48px 24px;text-align:center">
+        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="var(--azul-mid)" stroke-width="1.5" style="margin-bottom:16px"><path d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        <h3 style="font-size:1rem;font-weight:600;color:var(--slate-mid);margin-bottom:6px">Pronto para gerar um relatório</h3>
+        <p style="font-size:.86rem;color:var(--cinza)">Use os filtros ao lado para selecionar o período e exportar em PDF ou CSV.</p>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

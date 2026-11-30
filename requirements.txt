@@ -1,0 +1,5 @@
+Django>=5.2
+djangorestframework>=3.14
+mysqlclient>=2.2
+reportlab>=4.0
+pillow>=10.0

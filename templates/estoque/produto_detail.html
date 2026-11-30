@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ produto.nome }}{% endblock %}
+{% block page_title %}{{ produto.nome }}{% endblock %}
+{% block breadcrumb %}Produtos / {{ produto.nome|truncatechars:40 }}{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'movimentacao_create' %}?produto_id={{ produto.pk }}" class="btn btn-primary btn-sm">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v16m8-8H4"/></svg>
+  Nova Movimentação
+</a>
+<a href="{% url 'produto_edit' produto.pk %}" class="btn btn-secondary btn-sm">Editar</a>
+<a href="{% url 'produto_list' %}" class="btn btn-ghost btn-sm">← Voltar</a>
+{% endblock %}
+
+{% block content %}
+<div style="display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:start">
+
+  <!-- Info lateral -->
+  <div style="display:flex;flex-direction:column;gap:16px">
+
+    <!-- Card de estoque principal -->
+    <div class="card fade-in" style="border-top:4px solid {% if produto.estoque_critico %}var(--vermelho){% else %}var(--azul){% endif %}">
+      <div class="card-body" style="text-align:center;padding:28px 20px">
+
+        {% if produto.estoque_critico %}
+        <div style="display:inline-flex;align-items:center;gap:5px;background:var(--vermelho-light);color:var(--vermelho-dark);padding:4px 12px;border-radius:99px;font-size:.75rem;font-weight:700;margin-bottom:16px">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 2.5L1.5 21h21L12 2.5z" fill="#EF4444" stroke="#DC2626" stroke-width=".8" stroke-linejoin="round"/>
+            <rect x="11" y="9" width="2" height="6.5" rx="1" fill="white"/>
+            <circle cx="12" cy="17.8" r="1.2" fill="white"/>
+          </svg>
+          ESTOQUE CRÍTICO
+        </div>
+        {% endif %}
+
+        <div style="font-size:3.5rem;font-weight:900;color:{% if produto.estoque_critico %}var(--vermelho){% else %}var(--azul){% endif %};line-height:1;letter-spacing:-2px">
+          {{ produto.quantidade_atual }}
+        </div>
+        <div style="font-size:.84rem;color:var(--cinza);margin-top:4px;margin-bottom:16px">unidades disponíveis</div>
+
+        <!-- Barra de nível -->
+        {% if produto.limite_minimo > 0 %}
+        <div class="stock-bar-wrap">
+          <div class="stock-bar-labels">
+            <span>0</span>
+            <span>Mínimo: {{ produto.limite_minimo }}</span>
+          </div>
+          <div class="stock-bar-track">
+            <div class="stock-bar-fill {% if produto.estoque_critico %}danger{% else %}ok{% endif %}"
+                 style="width:{% widthratio produto.quantidade_atual produto.limite_minimo 33 %}%;max-width:100%"></div>
+          </div>
+        </div>
+        {% endif %}
+
+        <a href="{% url 'movimentacao_create' %}?produto_id={{ produto.pk }}" class="btn btn-primary btn-block" style="margin-top:18px">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v16m8-8H4"/></svg>
+          Registrar Movimentação
+        </a>
+      </div>
+    </div>
+
+    <!-- Dados do produto -->
+    <div class="card fade-in">
+      <div class="card-header"><span class="card-title">Informações</span></div>
+      <div class="card-body" style="padding:0">
+        {% for label, value in info_rows %}{% endfor %}
+        <table style="width:100%">
+          <tbody>
+            <tr><td style="padding:12px 16px;font-size:.78rem;font-weight:700;color:var(--cinza);text-transform:uppercase;letter-spacing:.5px;width:40%;border-bottom:1px solid var(--border)">SKU</td><td style="padding:12px 16px;font-family:monospace;font-size:.86rem;border-bottom:1px solid var(--border)">{{ produto.codigo_sku|default:"—" }}</td></tr>
+            <tr><td style="padding:12px 16px;font-size:.78rem;font-weight:700;color:var(--cinza);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border)">Categoria</td><td style="padding:12px 16px;font-size:.86rem;border-bottom:1px solid var(--border)">{{ produto.categoria }}</td></tr>
+            <tr><td style="padding:12px 16px;font-size:.78rem;font-weight:700;color:var(--cinza);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border)">Lim. Mínimo</td><td style="padding:12px 16px;font-size:.86rem;border-bottom:1px solid var(--border)">{{ produto.limite_minimo }} un.</td></tr>
+            <tr><td style="padding:12px 16px;font-size:.78rem;font-weight:700;color:var(--cinza);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border)">Preço Unit.</td><td style="padding:12px 16px;font-size:.86rem;border-bottom:1px solid var(--border)">{% if produto.preco_unitario %}R$ {{ produto.preco_unitario }}{% else %}—{% endif %}</td></tr>
+            <tr><td style="padding:12px 16px;font-size:.78rem;font-weight:700;color:var(--cinza);text-transform:uppercase;letter-spacing:.5px">Cadastrado</td><td style="padding:12px 16px;font-size:.82rem;color:var(--cinza)">{{ produto.criado_em|date:"d/m/Y" }}</td></tr>
+          </tbody>
+        </table>
+        {% if produto.descricao %}
+        <div style="padding:12px 16px;border-top:1px solid var(--border)">
+          <div style="font-size:.78rem;font-weight:700;color:var(--cinza);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px">Descrição</div>
+          <p style="font-size:.84rem;color:var(--cinza);line-height:1.5">{{ produto.descricao }}</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Histórico de movimentações -->
+  <div class="card fade-in">
+    <div class="card-header">
+      <span class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 7h12m0 0l-4-4m4 4l-4 4M4 17h12m0 0l-4 4m4-4l-4-4"/></svg>
+        Histórico de Movimentações
+      </span>
+      <a href="{% url 'movimentacao_list' %}?q={{ produto.nome }}" style="font-size:.82rem;color:var(--azul);text-decoration:none;font-weight:500">Ver todas →</a>
+    </div>
+    <div class="table-wrapper">
+      {% if movimentacoes %}
+      <table>
+        <thead>
+          <tr>
+            <th>Data/Hora</th>
+            <th>Tipo</th>
+            <th>Quantidade</th>
+            <th>Usuário</th>
+            <th>Observação</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for mov in movimentacoes %}
+          <tr>
+            <td style="white-space:nowrap;font-size:.82rem">{{ mov.data_hora|date:"d/m/Y H:i" }}</td>
+            <td>
+              {% if mov.tipo == 'ENTRADA' %}
+                <span class="badge badge-entrada"><span class="badge-dot"></span>Entrada</span>
+              {% elif mov.tipo == 'SAIDA' %}
+                <span class="badge badge-saida"><span class="badge-dot"></span>Saída</span>
+              {% else %}
+                <span class="badge badge-ajuste"><span class="badge-dot"></span>Ajuste</span>
+              {% endif %}
+            </td>
+            <td>
+              <span style="font-weight:700;font-size:.95rem;color:{% if mov.tipo == 'ENTRADA' %}var(--verde-dark){% elif mov.tipo == 'SAIDA' %}var(--vermelho-dark){% else %}var(--amarelo-dark){% endif %}">
+                {% if mov.tipo == 'ENTRADA' %}+{% elif mov.tipo == 'SAIDA' %}−{% else %}⟳{% endif %}{{ mov.quantidade }}
+              </span>
+            </td>
+            <td style="font-size:.83rem">{{ mov.usuario.get_full_name|default:mov.usuario.username }}</td>
+            <td style="font-size:.8rem;color:var(--cinza)">{{ mov.observacao|default:"—"|truncatechars:50 }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty-state">
+        <div class="empty-state-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 7h12m0 0l-4-4m4 4l-4 4M4 17h12m0 0l-4 4m4-4l-4-4"/></svg></div>
+        <h3>Sem movimentações</h3>
+        <p>Nenhuma movimentação registrada para este produto.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}

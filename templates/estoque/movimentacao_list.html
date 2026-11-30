@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+
+{% block title %}Histórico de Movimentações{% endblock %}
+{% block page_title %}Histórico de Movimentações{% endblock %}
+{% block breadcrumb %}Movimentações / Todas as entradas, saídas e ajustes{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'movimentacao_create' %}" class="btn btn-primary btn-sm">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M12 4v16m8-8H4"/></svg>
+  Nova Movimentação
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="card fade-in">
+  <div class="card-header" style="flex-wrap:wrap;gap:12px">
+    <form method="get" style="display:flex;gap:10px;flex-wrap:wrap;flex:1;align-items:center">
+
+      <!-- Busca -->
+      <div class="search-bar" style="flex:1;min-width:220px">
+        <div class="search-bar-icon">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        </div>
+        <input type="text" name="q" value="{{ q }}" placeholder="Buscar por produto ou SKU…" autocomplete="off"/>
+      </div>
+
+      <!-- Filtro de tipo com badges coloridos -->
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <a href="?q={{ q }}&tipo=" class="btn btn-sm {% if not tipo %}btn-primary{% else %}btn-secondary{% endif %}">Todos</a>
+        <a href="?q={{ q }}&tipo=ENTRADA" class="btn btn-sm {% if tipo == 'ENTRADA' %}btn-success{% else %}btn-secondary{% endif %}">↑ Entradas</a>
+        <a href="?q={{ q }}&tipo=SAIDA"   class="btn btn-sm {% if tipo == 'SAIDA' %}btn-danger{% else %}btn-secondary{% endif %}">↓ Saídas</a>
+        <a href="?q={{ q }}&tipo=AJUSTE"  class="btn btn-sm {% if tipo == 'AJUSTE' %}btn-warning{% else %}btn-secondary{% endif %}">⟳ Ajustes</a>
+      </div>
+
+      {% if q %}
+        <a href="{% url 'movimentacao_list' %}" class="btn btn-ghost btn-sm">× Limpar</a>
+      {% endif %}
+    </form>
+    <span style="font-size:.8rem;color:var(--cinza);white-space:nowrap;flex-shrink:0">
+      {{ page.paginator.count }} registro(s)
+    </span>
+  </div>
+
+  <div class="table-wrapper">
+    {% if page.object_list %}
+    <table>
+      <thead>
+        <tr>
+          <th>Data/Hora</th>
+          <th>Produto</th>
+          <th>SKU</th>
+          <th>Tipo</th>
+          <th>Quantidade</th>
+          <th>Usuário</th>
+          <th>Observação</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for mov in page.object_list %}
+        <tr>
+          <td style="white-space:nowrap;font-size:.82rem;color:var(--cinza)">
+            {{ mov.data_hora|date:"d/m/Y" }}<br/>
+            <span style="font-size:.76rem">{{ mov.data_hora|date:"H:i" }}</span>
+          </td>
+          <td>
+            <a href="{% url 'produto_detail' mov.produto.pk %}" style="color:var(--preto);text-decoration:none;font-weight:600">
+              {{ mov.produto.nome }}
+            </a>
+          </td>
+          <td style="font-family:monospace;font-size:.78rem;color:var(--cinza-light)">
+            {{ mov.produto.codigo_sku|default:"—" }}
+          </td>
+          <td>
+            {% if mov.tipo == 'ENTRADA' %}
+              <span class="badge badge-entrada"><span class="badge-dot"></span>Entrada</span>
+            {% elif mov.tipo == 'SAIDA' %}
+              <span class="badge badge-saida"><span class="badge-dot"></span>Saída</span>
+            {% else %}
+              <span class="badge badge-ajuste"><span class="badge-dot"></span>Ajuste</span>
+            {% endif %}
+          </td>
+          <td>
+            <span style="font-size:1rem;font-weight:800;color:{% if mov.tipo == 'ENTRADA' %}var(--verde-dark){% elif mov.tipo == 'SAIDA' %}var(--vermelho-dark){% else %}var(--amarelo-dark){% endif %}">
+              {% if mov.tipo == 'ENTRADA' %}+{% elif mov.tipo == 'SAIDA' %}−{% else %}⟳{% endif %}{{ mov.quantidade }}
+            </span>
+          </td>
+          <td style="font-size:.83rem">{{ mov.usuario.get_full_name|default:mov.usuario.username }}</td>
+          <td style="font-size:.8rem;color:var(--cinza);max-width:200px">
+            {{ mov.observacao|default:"—"|truncatechars:50 }}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-state-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 7h12m0 0l-4-4m4 4l-4 4M4 17h12m0 0l-4 4m4-4l-4-4"/></svg>
+      </div>
+      <h3>Nenhuma movimentação encontrada</h3>
+      <p>{% if q %}Sem resultados para "{{ q }}".{% else %}Nenhum registro ainda.{% endif %}</p>
+      <a href="{% url 'movimentacao_create' %}" class="btn btn-primary" style="margin-top:14px">Registrar agora</a>
+    </div>
+    {% endif %}
+  </div>
+
+  {% if page.has_other_pages %}
+  <div style="padding:0 22px;border-top:1px solid var(--border)">
+    <div class="pagination">
+      {% if page.has_previous %}
+        <div class="page-item"><a href="?page={{ page.previous_page_number }}&q={{ q }}&tipo={{ tipo }}">&lsaquo;</a></div>
+      {% endif %}
+      {% for num in page.paginator.page_range %}
+        {% if page.number == num %}
+          <div class="page-item active"><span>{{ num }}</span></div>
+        {% elif num > page.number|add:'-3' and num < page.number|add:'3' %}
+          <div class="page-item"><a href="?page={{ num }}&q={{ q }}&tipo={{ tipo }}">{{ num }}</a></div>
+        {% endif %}
+      {% endfor %}
+      {% if page.has_next %}
+        <div class="page-item"><a href="?page={{ page.next_page_number }}&q={{ q }}&tipo={{ tipo }}">&rsaquo;</a></div>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

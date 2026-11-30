@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+
+{% block title %}Acompanhamento de Estoque{% endblock %}
+{% block page_title %}Acompanhamento de Estoque{% endblock %}
+{% block breadcrumb %}UC-4 · Níveis atuais e histórico{% endblock %}
+
+{% block topbar_actions %}
+<a href="{% url 'movimentacao_create' %}" class="btn btn-primary btn-sm">+ Movimentação</a>
+{% endblock %}
+
+{% block content %}
+
+{% if apenas_criticos %}
+<div class="estoque-critico-banner fade-in">
+  <div class="estoque-critico-banner-icon">
+    <div class="estoque-critico-banner-icon-inner">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 2.5L1.5 21h21L12 2.5z" fill="#EF4444" stroke="#DC2626" stroke-width=".6" stroke-linejoin="round"/>
+        <rect x="11" y="9" width="2" height="6.5" rx="1" fill="white"/>
+        <circle cx="12" cy="17.8" r="1.2" fill="white"/>
+      </svg>
+    </div>
+  </div>
+  <div class="estoque-critico-banner-text">
+    <h3>Exibindo apenas produtos críticos</h3>
+    <p>Produtos com quantidade igual ou abaixo do limite mínimo configurado.</p>
+  </div>
+  <div class="estoque-critico-banner-action">
+    <a href="{% url 'estoque' %}" class="btn btn-secondary btn-sm">Ver todos</a>
+  </div>
+</div>
+{% endif %}
+
+<div class="card fade-in">
+  <div class="card-header" style="flex-wrap:wrap;gap:12px">
+    <form method="get" style="display:flex;gap:10px;flex-wrap:wrap;flex:1;align-items:center">
+      <div class="search-bar" style="flex:1;min-width:200px">
+        <div class="search-bar-icon">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        </div>
+        <input type="text" name="q" value="{{ q }}" placeholder="Buscar por nome ou SKU…" autocomplete="off"/>
+      </div>
+      <label style="display:flex;align-items:center;gap:7px;cursor:pointer;white-space:nowrap;font-size:.85rem;font-weight:500;color:var(--slate-mid)">
+        <input type="checkbox" name="criticos" value="1" {% if apenas_criticos %}checked{% endif %} style="accent-color:var(--vermelho);width:16px;height:16px"/>
+        Apenas críticos
+      </label>
+      <button type="submit" class="btn btn-primary btn-sm">Filtrar</button>
+      {% if q or apenas_criticos %}
+        <a href="{% url 'estoque' %}" class="btn btn-ghost btn-sm">× Limpar</a>
+      {% endif %}
+    </form>
+    <span style="font-size:.8rem;color:var(--cinza);white-space:nowrap">{{ page.paginator.count }} produto(s)</span>
+  </div>
+
+  <div class="table-wrapper">
+    {% if page.object_list %}
+    <table>
+      <thead>
+        <tr>
+          <th>Produto</th>
+          <th>Categoria</th>
+          <th>Qtd. Atual</th>
+          <th>Nível de Estoque</th>
+          <th>Lim. Mín.</th>
+          <th>Status</th>
+          <th style="text-align:right">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for produto in page.object_list %}
+        <tr {% if produto.estoque_critico %}class="row-critico"{% endif %}>
+          <td>
+            <div class="d-flex align-center gap-3">
+              <div style="width:36px;height:36px;border-radius:var(--radius-sm);background:{% if produto.estoque_critico %}var(--vermelho-light){% else %}var(--azul-light){% endif %};display:flex;align-items:center;justify-content:center;flex-shrink:0">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="{% if produto.estoque_critico %}var(--vermelho){% else %}var(--azul){% endif %}" stroke-width="2"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+              </div>
+              <div>
+                <a href="{% url 'produto_detail' produto.pk %}" style="color:var(--preto);text-decoration:none;font-weight:600">{{ produto.nome }}</a>
+                <div style="font-size:.73rem;color:var(--cinza-light);font-family:monospace">{{ produto.codigo_sku|default:"—" }}</div>
+              </div>
+            </div>
+          </td>
+          <td><span style="font-size:.8rem;background:var(--bg);padding:3px 10px;border-radius:99px;color:var(--cinza)">{{ produto.categoria }}</span></td>
+          <td>
+            <span style="font-size:1.1rem;font-weight:800;color:{% if produto.estoque_critico %}var(--vermelho){% else %}var(--preto){% endif %}">
+              {{ produto.quantidade_atual }}
+            </span>
+            <span style="font-size:.74rem;color:var(--cinza-light)"> un.</span>
+          </td>
+          <td style="min-width:120px">
+            {% if produto.limite_minimo > 0 %}
+            <div class="stock-bar-wrap">
+              <div class="stock-bar-track">
+                <div class="stock-bar-fill {% if produto.estoque_critico %}danger{% else %}ok{% endif %}"
+                     style="width:{% widthratio produto.quantidade_atual produto.limite_minimo 33 %}%;max-width:100%"></div>
+              </div>
+            </div>
+            {% else %}
+            <div class="stock-bar-track"><div class="stock-bar-fill ok" style="width:100%"></div></div>
+            {% endif %}
+          </td>
+          <td style="font-size:.84rem;color:var(--cinza)">{{ produto.limite_minimo }}</td>
+          <td>
+            {% if produto.estoque_critico %}
+              <span class="badge badge-critico">⚠ Crítico</span>
+            {% else %}
+              <span class="badge badge-ok"><span class="badge-dot" style="background:var(--verde)"></span>Normal</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="d-flex gap-2" style="justify-content:flex-end">
+              <a href="{% url 'movimentacao_create' %}?produto_id={{ produto.pk }}" class="btn btn-sm btn-primary" data-tooltip="Registrar movimentação">+ Mov.</a>
+              <a href="{% url 'produto_detail' produto.pk %}" class="btn btn-sm btn-secondary" data-tooltip="Ver detalhes">Detalhes</a>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-state-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8"/></svg></div>
+      <h3>{% if apenas_criticos %}Nenhum produto crítico!{% elif q %}Nenhum resultado{% else %}Estoque vazio{% endif %}</h3>
+      <p>{% if apenas_criticos %}Todos os produtos estão com estoque adequado. 🎉{% elif q %}Sem produtos para "{{ q }}".{% else %}Nenhum produto cadastrado.{% endif %}</p>
+    </div>
+    {% endif %}
+  </div>
+
+  {% if page.has_other_pages %}
+  <div style="padding:0 22px;border-top:1px solid var(--border)">
+    <div class="pagination">
+      {% if page.has_previous %}
+        <div class="page-item"><a href="?page={{ page.previous_page_number }}&q={{ q }}{% if apenas_criticos %}&criticos=1{% endif %}">&lsaquo;</a></div>
+      {% endif %}
+      {% for num in page.paginator.page_range %}
+        {% if page.number == num %}
+          <div class="page-item active"><span>{{ num }}</span></div>
+        {% elif num > page.number|add:'-3' and num < page.number|add:'3' %}
+          <div class="page-item"><a href="?page={{ num }}&q={{ q }}{% if apenas_criticos %}&criticos=1{% endif %}">{{ num }}</a></div>
+        {% endif %}
+      {% endfor %}
+      {% if page.has_next %}
+        <div class="page-item"><a href="?page={{ page.next_page_number }}&q={{ q }}{% if apenas_criticos %}&criticos=1{% endif %}">&rsaquo;</a></div>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

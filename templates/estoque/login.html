@@ -1,0 +1,254 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Entrar — Rede Easy Saúde</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(145deg, #0F172A 0%, #0D1B2E 55%, #102A45 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Fundo decorativo */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: radial-gradient(rgba(58,174,224,.09) 1.5px, transparent 1.5px);
+      background-size: 32px 32px;
+      pointer-events: none;
+    }
+    .c1 {
+      position: fixed; width: 600px; height: 600px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(58,174,224,.1) 0%, transparent 65%);
+      top: -200px; left: -200px; pointer-events: none;
+    }
+    .c2 {
+      position: fixed; width: 500px; height: 500px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(58,174,224,.07) 0%, transparent 65%);
+      bottom: -150px; right: -150px; pointer-events: none;
+    }
+
+    /* Container central */
+    .box {
+      position: relative; z-index: 1;
+      width: 100%; max-width: 440px;
+      display: flex; flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    /* Logo */
+    .logo {
+      width: 100px; height: 100px; border-radius: 24px;
+      background: rgba(255,255,255,.07);
+      border: 1.5px solid rgba(255,255,255,.12);
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 36px rgba(0,0,0,.4), 0 0 0 6px rgba(58,174,224,.1);
+    }
+    .logo img { width: 72px; height: 72px; object-fit: contain; border-radius: 14px; }
+
+    .marca { font-size: 1.8rem; font-weight: 900; color: #fff; letter-spacing: -.4px; line-height: 1.1; margin-bottom: 4px; }
+    .marca span { color: #3AAEE0; }
+    .sub { font-size: .84rem; color: rgba(255,255,255,.38); margin-bottom: 32px; }
+
+    /* Card branco */
+    .card {
+      width: 100%;
+      background: #fff;
+      border-radius: 20px;
+      box-shadow: 0 24px 60px rgba(0,0,0,.35);
+      overflow: hidden;
+    }
+
+    /* Faixa azul no topo */
+    .card-topo {
+      background: linear-gradient(135deg, #3AAEE0, #1A6A9A);
+      padding: 20px 28px;
+      text-align: center;
+    }
+    .card-topo h2 { font-size: 1.1rem; font-weight: 800; color: #fff; margin-bottom: 2px; }
+    .card-topo p  { font-size: .8rem; color: rgba(255,255,255,.75); }
+
+    /* Corpo */
+    .card-corpo { padding: 28px 28px 20px; }
+
+    /* Erro */
+    .erro {
+      display: flex; align-items: center; gap: 9px;
+      padding: 11px 14px; border-radius: 10px;
+      background: #FFF1F2; border-left: 4px solid #EF4444;
+      font-size: .83rem; color: #991B1B;
+      margin-bottom: 18px; text-align: left;
+    }
+
+    /* Campo */
+    .campo { margin-bottom: 16px; text-align: left; }
+    .campo label { display: block; font-size: .8rem; font-weight: 700; color: #1E293B; margin-bottom: 6px; }
+    .wrap-input { position: relative; }
+    .wrap-input .ic {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      color: #94A3B8; display: flex; pointer-events: none;
+    }
+    .wrap-input input {
+      width: 100%; padding: 11px 12px 11px 40px;
+      font-size: .88rem; font-family: inherit;
+      border: 1.5px solid #E2E8F0; border-radius: 10px;
+      background: #fff; color: #0F172A; outline: none;
+      transition: border-color .18s, box-shadow .18s;
+    }
+    .wrap-input input:focus { border-color: #3AAEE0; box-shadow: 0 0 0 3px rgba(58,174,224,.13); }
+    .wrap-input input::placeholder { color: #94A3B8; }
+    .campo-erro { font-size: .75rem; color: #EF4444; margin-top: 4px; }
+
+    /* Botão */
+    .btn {
+      width: 100%; padding: 13px; margin-top: 20px;
+      background: linear-gradient(135deg, #3AAEE0, #1A6A9A);
+      color: #fff; border: none; border-radius: 10px;
+      font-size: .93rem; font-weight: 700; font-family: inherit;
+      cursor: pointer; letter-spacing: .3px;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 4px 16px rgba(58,174,224,.4);
+      transition: all .18s;
+    }
+    .btn:hover { filter: brightness(1.08); transform: translateY(-1px); box-shadow: 0 6px 22px rgba(58,174,224,.5); }
+    .btn:active { transform: translateY(0); }
+
+    /* Divisor */
+    .div {
+      display: flex; align-items: center; gap: 10px;
+      margin: 20px 0 14px;
+    }
+    .div::before, .div::after { content:''; flex:1; height:1px; background:#E2E8F0; }
+    .div span { font-size:.68rem; color:#94A3B8; font-weight:600; text-transform:uppercase; letter-spacing:.7px; white-space:nowrap; }
+
+    /* Demo */
+    .demo { border: 1px solid #E2E8F0; border-radius: 10px; overflow: hidden; }
+    .demo-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 13px; cursor: pointer;
+      border-bottom: 1px solid #E2E8F0; transition: background .15s;
+      text-align: left;
+    }
+    .demo-row:last-child { border-bottom: none; }
+    .demo-row:hover { background: #F8FAFC; }
+    .av {
+      width: 32px; height: 32px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .7rem; font-weight: 800; color: #fff; flex-shrink: 0;
+    }
+    .av1 { background: linear-gradient(135deg, #3AAEE0, #1A6A9A); }
+    .av2 { background: linear-gradient(135deg, #8B5CF6, #6D28D9); }
+    .di strong { display:block; font-size:.8rem; font-weight:700; color:#1E293B; }
+    .di span   { font-size:.72rem; color:#94A3B8; font-family:'Courier New',monospace; }
+    .tag { margin-left:auto; font-size:.66rem; color:#94A3B8; background:#F1F5F9; padding:2px 8px; border-radius:99px; border:1px solid #E2E8F0; flex-shrink:0; }
+
+    /* Rodapé */
+    .rodape { padding: 14px 28px 20px; text-align: center; border-top: 1px solid #F1F5F9; }
+    .rodape p { font-size: .73rem; color: #94A3B8; line-height: 1.6; }
+
+    /* Pills de recursos abaixo do card */
+    .pills {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 8px; margin-top: 20px; width: 100%;
+    }
+    .pill {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 10px; padding: 10px 12px;
+    }
+    .pill svg { width: 15px; height: 15px; color: #3AAEE0; flex-shrink: 0; }
+    .pill span { font-size: .74rem; color: rgba(255,255,255,.55); text-align: left; line-height: 1.3; }
+  </style>
+</head>
+<body>
+
+<div class="c1"></div>
+<div class="c2"></div>
+
+<div class="box">
+
+  <!-- Logo + nome -->
+  <div class="logo">
+    <img src="https://i.postimg.cc/3xmMVBDY/1000119842.jpg" alt="Logo"
+         onerror="this.onerror=null;this.style.display='none'"/>
+  </div>
+  <div class="marca">Rede Easy <span>Saúde</span></div>
+  <div class="sub">Sistema de Gestão de Estoque</div>
+
+  <!-- Card do formulário -->
+  <div class="card">
+
+    <div class="card-topo">
+      <h2>Bem-vindo de volta 👋</h2>
+      <p>Informe suas credenciais para acessar o sistema</p>
+    </div>
+
+    <div class="card-corpo">
+
+      {% if form.non_field_errors %}
+      <div class="erro">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
+        {{ form.non_field_errors|first }}
+      </div>
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        <div class="campo">
+          <label for="{{ form.username.id_for_label }}">E-mail</label>
+          <div class="wrap-input">
+            <div class="ic">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            </div>
+            <input type="email" name="{{ form.username.html_name }}" id="{{ form.username.id_for_label }}"
+                   placeholder="seu@email.com" value="{{ form.username.value|default:'' }}" autofocus/>
+          </div>
+          {% if form.username.errors %}<div class="campo-erro">{{ form.username.errors|first }}</div>{% endif %}
+        </div>
+
+        <div class="campo">
+          <label for="{{ form.password.id_for_label }}">Senha</label>
+          <div class="wrap-input">
+            <div class="ic">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+            </div>
+            <input type="password" name="{{ form.password.html_name }}" id="{{ form.password.id_for_label }}"
+                   placeholder="••••••••"/>
+          </div>
+          {% if form.password.errors %}<div class="campo-erro">{{ form.password.errors|first }}</div>{% endif %}
+        </div>
+
+        <button type="submit" class="btn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>
+          Entrar no Sistema
+        </button>
+      </form>
+
+</div>
+
+    <div class="rodape">
+      <p>🔒 Apenas usuários autorizados têm acesso ao sistema</p>
+    </div>
+
+  </div>
+
+</div>
+
+</body>
+</html>

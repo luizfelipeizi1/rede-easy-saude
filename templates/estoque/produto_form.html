@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ titulo }}{% endblock %}
+{% block page_title %}{{ titulo }}{% endblock %}
+{% block breadcrumb %}Produtos / {{ titulo }}{% endblock %}
+
+{% block content %}
+<div style="display:grid;grid-template-columns:1fr 280px;gap:20px;align-items:start;max-width:900px">
+
+  <!-- Formulário principal -->
+  <div class="card fade-in">
+    <div class="card-header">
+      <span class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+        </svg>
+        {{ titulo }}
+      </span>
+      <a href="{% url 'produto_list' %}" class="btn btn-ghost btn-sm">← Voltar</a>
+    </div>
+    <div class="card-body">
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-error" style="margin-bottom:16px">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
+            {{ form.non_field_errors|first }}
+          </div>
+        {% endif %}
+
+        <!-- Nome (linha inteira) -->
+        <div class="form-group">
+          <label class="form-label" for="{{ form.nome.id_for_label }}">
+            Nome do Produto <span class="required">*</span>
+          </label>
+          {{ form.nome }}
+          {% if form.nome.errors %}
+            <div class="form-error">{{ form.nome.errors|first }}</div>
+          {% endif %}
+        </div>
+
+        <!-- Categoria + SKU -->
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="{{ form.categoria.id_for_label }}">
+              Categoria <span class="required">*</span>
+            </label>
+            {{ form.categoria }}
+            {% if form.categoria.errors %}
+              <div class="form-error">{{ form.categoria.errors|first }}</div>
+            {% endif %}
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="{{ form.codigo_sku.id_for_label }}">Código SKU</label>
+            {{ form.codigo_sku }}
+            <div class="form-hint">Deixe em branco para gerar automaticamente.</div>
+          </div>
+        </div>
+
+        <!-- Qtd + Limite + Preço -->
+        <div class="form-grid-3">
+          <div class="form-group">
+            <label class="form-label" for="{{ form.quantidade_atual.id_for_label }}">
+              Quantidade Inicial <span class="required">*</span>
+            </label>
+            {{ form.quantidade_atual }}
+            {% if form.quantidade_atual.errors %}
+              <div class="form-error">{{ form.quantidade_atual.errors|first }}</div>
+            {% endif %}
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="{{ form.limite_minimo.id_for_label }}">Limite Mínimo</label>
+            {{ form.limite_minimo }}
+            <div class="form-hint">Alerta ao atingir.</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="{{ form.preco_unitario.id_for_label }}">Preço Unit. (R$)</label>
+            {{ form.preco_unitario }}
+          </div>
+        </div>
+
+        <!-- Descrição -->
+        <div class="form-group">
+          <label class="form-label" for="{{ form.descricao.id_for_label }}">Descrição</label>
+          {{ form.descricao }}
+        </div>
+
+        <div class="form-actions">
+          <a href="{% url 'produto_list' %}" class="btn btn-secondary">Cancelar</a>
+          <button type="submit" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
+              <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2zM17 21v-8H7v8M7 3v5h8"/>
+            </svg>
+            Salvar Produto
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Painel lateral com dicas -->
+  <div style="display:flex;flex-direction:column;gap:14px">
+
+    <!-- Campos obrigatórios -->
+    <div class="card fade-in">
+      <div class="card-header">
+        <span class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          Campos obrigatórios
+        </span>
+      </div>
+      <div class="card-body" style="padding:14px;display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;align-items:center;gap:8px;font-size:.83rem;color:var(--slate-mid)">
+          <span style="width:20px;height:20px;border-radius:50%;background:var(--azul-light);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:700;font-size:.7rem;color:var(--azul-dark)">1</span>
+          <span><strong>Nome</strong> — identifica o produto</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:.83rem;color:var(--slate-mid)">
+          <span style="width:20px;height:20px;border-radius:50%;background:var(--azul-light);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:700;font-size:.7rem;color:var(--azul-dark)">2</span>
+          <span><strong>Categoria</strong> — para agrupar e filtrar</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:.83rem;color:var(--slate-mid)">
+          <span style="width:20px;height:20px;border-radius:50%;background:var(--azul-light);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-weight:700;font-size:.7rem;color:var(--azul-dark)">3</span>
+          <span><strong>Quantidade</strong> — pode ser zero</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alerta mínimo -->
+    <div class="alert alert-warning" style="border-radius:var(--radius-lg);box-shadow:none">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="18" height="18" style="flex-shrink:0;margin-top:1px">
+        <path d="M12 3L2.5 20.5h19L12 3z" fill="#F59E0B" stroke="#D97706" stroke-width=".8" stroke-linejoin="round"/>
+        <rect x="11.15" y="9.5" width="1.7" height="5.5" rx=".85" fill="white"/>
+        <circle cx="12" cy="17" r="1" fill="white"/>
+      </svg>
+      <div style="font-size:.8rem;line-height:1.5">
+        Defina o <strong>Limite Mínimo</strong> para receber alertas automáticos quando o estoque estiver baixo.
+      </div>
+    </div>
+
+    {% if produto %}
+    <!-- Se editando, link para movimentações -->
+    <div class="card fade-in">
+      <div class="card-body" style="padding:14px;text-align:center">
+        <div style="font-size:.8rem;color:var(--cinza);margin-bottom:10px">Estoque atual</div>
+        <div style="font-size:2rem;font-weight:800;color:{% if produto.estoque_critico %}var(--vermelho){% else %}var(--azul){% endif %}">
+          {{ produto.quantidade_atual }}
+        </div>
+        <div style="font-size:.74rem;color:var(--cinza-light);margin-bottom:12px">unidades</div>
+        <a href="{% url 'movimentacao_create' %}?produto_id={{ produto.pk }}" class="btn btn-primary btn-block btn-sm">
+          + Nova Movimentação
+        </a>
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+
+</div>
+{% endblock %}
