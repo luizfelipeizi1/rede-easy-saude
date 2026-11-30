@@ -1,5 +1,7 @@
 # Rede Easy Saúde — Sistema de Gestão de Estoque
 
+Aplicação web Django para gerenciar produtos, acompanhar movimentações e níveis de estoque, e gerar relatórios.
+
 Projeto final de Engenharia de Software · UFERSA · Pau dos Ferros-RN · Novembro/2026
 **Equipe:** Huliane Medeiros · Pedro Henrique · Rafael Fernandes · Luiz Felipe Izidro
 
@@ -7,6 +9,7 @@ Projeto final de Engenharia de Software · UFERSA · Pau dos Ferros-RN · Novemb
 
 ## Stack
 - **Backend:** Python 3.x + Django 5.x + Django REST Framework
+- **ORM:** Django ORM
 - **Banco:** SQLite (configuração atual)
 - **Frontend:** HTML5 + CSS3 + JavaScript (sem framework externo)
 - **Relatórios:** ReportLab (PDF) + csv nativo (CSV)
