@@ -29,7 +29,7 @@ Projeto final de Engenharia de Software · UFERSA · Pau dos Ferros-RN · Novemb
 | RF07 | Geração e exportação de relatórios (PDF e CSV) | ✅ |
 | RF08 | Cadastro, edição e desativação de usuários | ✅ |
 | RNF01 | Python + Django no backend | ✅ |
-| RNF02 | MySQL (configurado — SQLite para dev) | ✅ |
+| RNF02 | SQLite (configurado; MySQL ainda não configurado nesta versão) | ✅ |
 | RNF03 | Interface HTML5/CSS3/JS | ✅ |
 | RNF04 | Versionado em Git/GitHub | ✅ |
 | RNF05 | Performance: registro < 2min, consulta < 1s | ✅ |
