@@ -61,12 +61,18 @@
         <!-- Qtd + Limite + Preço -->
         <div class="form-grid-3">
           <div class="form-group">
-            <label class="form-label" for="{{ form.quantidade_atual.id_for_label }}">
-              Quantidade Inicial <span class="required">*</span>
-            </label>
-            {{ form.quantidade_atual }}
-            {% if form.quantidade_atual.errors %}
-              <div class="form-error">{{ form.quantidade_atual.errors|first }}</div>
+            {% if produto %}
+              <label class="form-label">Estoque Atual</label>
+              <input type="number" class="form-control" value="{{ produto.quantidade_atual }}" disabled>
+              <div class="form-hint">Use Nova Movimentação para alterar o saldo.</div>
+            {% else %}
+              <label class="form-label" for="{{ form.quantidade_inicial.id_for_label }}">
+                Quantidade Inicial <span class="required">*</span>
+              </label>
+              {{ form.quantidade_inicial }}
+              {% if form.quantidade_inicial.errors %}
+                <div class="form-error">{{ form.quantidade_inicial.errors|first }}</div>
+              {% endif %}
             {% endif %}
           </div>
           <div class="form-group">

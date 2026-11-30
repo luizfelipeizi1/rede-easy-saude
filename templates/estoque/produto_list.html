@@ -25,6 +25,13 @@
     </form>
     <div class="d-flex align-center gap-2">
       <span style="font-size:.8rem;color:var(--cinza)">{{ page.paginator.count }} produto(s)</span>
+      {% if user.is_gestor or user.is_superuser %}
+        {% if mostrar_inativos %}
+          <a href="{% url 'produto_list' %}" class="btn btn-ghost btn-sm">Ocultar inativos</a>
+        {% else %}
+          <a href="?mostrar_inativos=1" class="btn btn-ghost btn-sm">Ver inativos</a>
+        {% endif %}
+      {% endif %}
       {% if q %}
         <a href="{% url 'produto_list' %}" class="btn btn-ghost btn-sm">× Limpar</a>
       {% endif %}
@@ -81,7 +88,13 @@
           </td>
           <td style="font-size:.84rem;color:var(--cinza)">{{ produto.limite_minimo }}</td>
           <td style="font-size:.84rem">{% if produto.preco_unitario %}<span style="font-weight:600">R$ {{ produto.preco_unitario }}</span>{% else %}<span style="color:var(--cinza-light)">—</span>{% endif %}</td>
-          <td><span class="badge badge-ativo"><span class="badge-dot" style="background:var(--verde)"></span>Ativo</span></td>
+          <td>
+            {% if produto.ativo %}
+              <span class="badge badge-ativo"><span class="badge-dot" style="background:var(--verde)"></span>Ativo</span>
+            {% else %}
+              <span class="badge badge-inativo"><span class="badge-dot" style="background:var(--cinza-light)"></span>Inativo</span>
+            {% endif %}
+          </td>
           <td>
             <div class="d-flex gap-2" style="justify-content:flex-end">
               <a href="{% url 'movimentacao_create' %}?produto_id={{ produto.pk }}" class="btn btn-sm btn-primary" data-tooltip="Nova movimentação">
@@ -94,10 +107,18 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
               </a>
               {% if user.is_gestor or user.is_superuser %}
-              <a href="{% url 'produto_desativar' produto.pk %}" class="btn btn-sm btn-danger"
-                 data-confirm="Desativar o produto '{{ produto.nome }}'?" data-tooltip="Desativar">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><path d="M18 6L6 18M6 6l12 12"/></svg>
-              </a>
+              <form method="post" action="{% if produto.ativo %}{% url 'produto_desativar' produto.pk %}{% else %}{% url 'produto_ativar' produto.pk %}{% endif %}"
+                    style="display:inline" data-confirm="{% if produto.ativo %}Desativar{% else %}Ativar{% endif %} o produto '{{ produto.nome }}'?">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm {% if produto.ativo %}btn-danger{% else %}btn-success{% endif %}"
+                        data-tooltip="{% if produto.ativo %}Desativar{% else %}Ativar{% endif %}" aria-label="{% if produto.ativo %}Desativar{% else %}Ativar{% endif %} produto">
+                  {% if produto.ativo %}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                  {% else %}
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="13" height="13"><path d="M5 12l4 4L19 6"/></svg>
+                  {% endif %}
+                </button>
+              </form>
               {% endif %}
             </div>
           </td>

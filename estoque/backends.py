@@ -9,10 +9,14 @@ class EmailBackend(ModelBackend):
     """
     def authenticate(self, request, username=None, password=None, **kwargs):
         UserModel = get_user_model()
-        try:
-            user = UserModel.objects.get(email=username)
-        except UserModel.DoesNotExist:
+        if not username or password is None:
             return None
+
+        usuarios = list(UserModel.objects.filter(email__iexact=username)[:2])
+        if len(usuarios) != 1:
+            return None
+
+        user = usuarios[0]
         if user.check_password(password) and self.user_can_authenticate(user):
             return user
         return None

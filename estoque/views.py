@@ -3,9 +3,11 @@ from django.contrib.auth import login, logout, authenticate
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.http import HttpResponse, JsonResponse
+from django.db import OperationalError, transaction
 from django.utils import timezone
 from django.db.models import Q, Sum
 from django.core.paginator import Paginator
+from django.views.decorators.http import require_POST
 from datetime import datetime, date
 import io
 
@@ -36,6 +38,8 @@ def login_view(request):
     return render(request, 'estoque/login.html', {'form': form})
 
 
+@login_required
+@require_POST
 def logout_view(request):
     logout(request)
     return redirect('login')
@@ -88,13 +92,21 @@ def dashboard(request):
 @login_required
 def produto_list(request):
     q = request.GET.get('q', '')
-    produtos = Produto.objects.filter(ativo=True)
+    mostrar_inativos = (
+        request.GET.get('mostrar_inativos') == '1'
+        and (request.user.is_gestor() or request.user.is_superuser)
+    )
+    produtos = Produto.objects.all() if mostrar_inativos else Produto.objects.filter(ativo=True)
     if q:
         produtos = produtos.filter(Q(nome__icontains=q) | Q(codigo_sku__icontains=q))
     produtos = produtos.order_by('nome')
     paginator = Paginator(produtos, 15)
     page = paginator.get_page(request.GET.get('page'))
-    return render(request, 'estoque/produto_list.html', {'page': page, 'q': q})
+    return render(request, 'estoque/produto_list.html', {
+        'page': page,
+        'q': q,
+        'mostrar_inativos': mostrar_inativos,
+    })
 
 
 @login_required
@@ -102,9 +114,22 @@ def produto_create(request):
     if request.method == 'POST':
         form = ProdutoForm(request.POST)
         if form.is_valid():
-            produto = form.save()
-            messages.success(request, f'Produto "{produto.nome}" cadastrado com sucesso!')
-            return redirect('produto_list')
+            try:
+                with transaction.atomic():
+                    produto = form.save()
+                    quantidade_inicial = form.cleaned_data['quantidade_inicial']
+                    if quantidade_inicial:
+                        Movimentacao(
+                            produto=produto,
+                            usuario=request.user,
+                            tipo='ENTRADA',
+                            quantidade=quantidade_inicial,
+                            observacao='Estoque inicial',
+                        ).aplicar()
+                messages.success(request, f'Produto "{produto.nome}" cadastrado com sucesso!')
+                return redirect('produto_list')
+            except OperationalError:
+                form.add_error(None, 'O banco está ocupado por outra operação. Aguarde e tente novamente.')
     else:
         form = ProdutoForm()
     return render(request, 'estoque/produto_form.html', {'form': form, 'titulo': 'Cadastrar Produto'})
@@ -126,11 +151,23 @@ def produto_edit(request, pk):
 
 @login_required
 @gestor_required
+@require_POST
 def produto_desativar(request, pk):
     produto = get_object_or_404(Produto, pk=pk)
     produto.ativo = False
     produto.save()
     messages.warning(request, f'Produto "{produto.nome}" desativado.')
+    return redirect('produto_list')
+
+
+@login_required
+@gestor_required
+@require_POST
+def produto_ativar(request, pk):
+    produto = get_object_or_404(Produto, pk=pk)
+    produto.ativo = True
+    produto.save(update_fields=['ativo', 'atualizado_em'])
+    messages.success(request, f'Produto "{produto.nome}" ativado.')
     return redirect('produto_list')
 
 
@@ -158,8 +195,7 @@ def movimentacao_create(request):
             mov = form.save(commit=False)
             mov.usuario = request.user
             try:
-                mov.aplicar()   # atualiza estoque
-                mov.save()
+                mov.aplicar()   # atualiza estoque e registra o histórico atomicamente
                 # RF05: alerta de estoque mínimo
                 if mov.produto.estoque_critico():
                     messages.warning(
@@ -171,6 +207,8 @@ def movimentacao_create(request):
                 return redirect('movimentacao_list')
             except ValueError as e:
                 messages.error(request, str(e))
+            except OperationalError:
+                messages.error(request, 'O estoque está sendo alterado por outra operação. Atualize e tente novamente.')
     else:
         form = MovimentacaoForm(initial=initial)
     return render(request, 'estoque/movimentacao_form.html', {'form': form})
@@ -336,6 +374,7 @@ def usuario_edit(request, pk):
 
 @login_required
 @gestor_required
+@require_POST
 def usuario_toggle(request, pk):
     usuario = get_object_or_404(User, pk=pk)
     if usuario == request.user:

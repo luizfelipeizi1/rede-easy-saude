@@ -9,6 +9,7 @@ Execute: python setup_inicial.py
 import os
 import django
 from getpass import getpass
+from django.db import transaction
 
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'core.settings')
 django.setup()
@@ -126,12 +127,25 @@ produtos_dados = [
 ]
 
 produtos_criados = []
+criar_movimentacoes_exemplo = not Movimentacao.objects.exists()
 
 for d in produtos_dados:
-    produto, criado = Produto.objects.get_or_create(
-        nome=d['nome'],
-        defaults=d
-    )
+    quantidade_inicial = d['quantidade_atual']
+    dados_produto = {**d, 'quantidade_atual': 0}
+    with transaction.atomic():
+        produto, criado = Produto.objects.get_or_create(
+            nome=d['nome'],
+            defaults=dados_produto
+        )
+
+        if criado and quantidade_inicial:
+            Movimentacao(
+                produto=produto,
+                tipo='ENTRADA',
+                quantidade=quantidade_inicial,
+                usuario=gestor,
+                observacao='Estoque inicial',
+            ).aplicar()
 
     produtos_criados.append(produto)
 
@@ -143,7 +157,7 @@ for d in produtos_dados:
 
 print("\n[3/3] Criando movimentações de exemplo...")
 
-if not Movimentacao.objects.exists():
+if criar_movimentacoes_exemplo:
 
     exemplos = [
         (produtos_criados[0], 'ENTRADA', 200, gestor, 'Reposição mensal de estoque'),
@@ -167,7 +181,6 @@ if not Movimentacao.objects.exists():
 
         try:
             movimentacao.aplicar()
-            movimentacao.save()
 
             print(f"  ✔ {tipo} · {produto.nome} · Qtd: {qtd}")
 

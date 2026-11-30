@@ -15,6 +15,7 @@ urlpatterns = [
     path('produtos/novo/', views.produto_create, name='produto_create'),
     path('produtos/<int:pk>/editar/', views.produto_edit, name='produto_edit'),
     path('produtos/<int:pk>/desativar/', views.produto_desativar, name='produto_desativar'),
+    path('produtos/<int:pk>/ativar/', views.produto_ativar, name='produto_ativar'),
     path('produtos/<int:pk>/', views.produto_detail, name='produto_detail'),
 
     # UC-3: Movimentações (RF02, RF03, RF05, RF06)

@@ -88,11 +88,13 @@
                 Editar
               </a>
               {% if u != request.user %}
-              <a href="{% url 'usuario_toggle' u.pk %}"
-                 class="btn btn-sm {% if u.is_active %}btn-warning{% else %}btn-success{% endif %}"
-                 data-confirm="{% if u.is_active %}Desativar '{{ u.get_full_name }}'?{% else %}Ativar '{{ u.get_full_name }}'?{% endif %}">
-                {% if u.is_active %}Desativar{% else %}Ativar{% endif %}
-              </a>
+              <form method="post" action="{% url 'usuario_toggle' u.pk %}" style="display:inline"
+                    data-confirm="{% if u.is_active %}Desativar '{{ u.get_full_name }}'?{% else %}Ativar '{{ u.get_full_name }}'?{% endif %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm {% if u.is_active %}btn-warning{% else %}btn-success{% endif %}">
+                  {% if u.is_active %}Desativar{% else %}Ativar{% endif %}
+                </button>
+              </form>
               {% endif %}
             </div>
           </td>

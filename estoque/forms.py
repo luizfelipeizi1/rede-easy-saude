@@ -1,6 +1,8 @@
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth import get_user_model
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 from .models import Produto, Movimentacao
 
 User = get_user_model()
@@ -25,15 +27,21 @@ class LoginForm(AuthenticationForm):
 
 
 class ProdutoForm(forms.ModelForm):
+    quantidade_inicial = forms.IntegerField(
+        label='Quantidade Inicial',
+        min_value=0,
+        initial=0,
+        widget=forms.NumberInput(attrs={'class': 'form-control', 'min': '0'}),
+    )
+
     class Meta:
         model = Produto
-        fields = ['nome', 'categoria', 'codigo_sku', 'descricao', 'quantidade_atual', 'preco_unitario', 'limite_minimo']
+        fields = ['nome', 'categoria', 'codigo_sku', 'descricao', 'preco_unitario', 'limite_minimo']
         labels = {
             'nome': 'Nome do Produto *',
             'categoria': 'Categoria *',
             'codigo_sku': 'Código SKU',
             'descricao': 'Descrição',
-            'quantidade_atual': 'Quantidade Inicial *',
             'preco_unitario': 'Preço Unitário (R$)',
             'limite_minimo': 'Limite Mínimo de Estoque',
         }
@@ -42,10 +50,16 @@ class ProdutoForm(forms.ModelForm):
             'categoria': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Ex: EPI, Medicamento'}),
             'codigo_sku': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Gerado automaticamente se vazio'}),
             'descricao': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Descrição opcional do produto'}),
-            'quantidade_atual': forms.NumberInput(attrs={'class': 'form-control', 'min': '0'}),
             'preco_unitario': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.01', 'min': '0'}),
             'limite_minimo': forms.NumberInput(attrs={'class': 'form-control', 'min': '0'}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance and self.instance.pk:
+            self.fields['quantidade_inicial'].required = False
+            self.fields['quantidade_inicial'].disabled = True
+            self.fields['quantidade_inicial'].initial = self.instance.quantidade_atual
 
     def clean_nome(self):
         nome = self.cleaned_data.get('nome', '').strip()
@@ -53,11 +67,21 @@ class ProdutoForm(forms.ModelForm):
             raise forms.ValidationError('O nome do produto é obrigatório.')
         return nome
 
-    def clean_quantidade_atual(self):
-        qtd = self.cleaned_data.get('quantidade_atual')
+    def clean_quantidade_inicial(self):
+        qtd = self.cleaned_data.get('quantidade_inicial')
         if qtd is None or qtd < 0:
             raise forms.ValidationError('A quantidade inicial não pode ser negativa.')
         return qtd
+
+    def save(self, commit=True):
+        produto = super().save(commit=False)
+        if commit:
+            if produto.pk:
+                produto.save(update_fields=[*self.Meta.fields, 'atualizado_em'])
+            else:
+                produto.save()
+            self.save_m2m()
+        return produto
 
 
 class MovimentacaoForm(forms.ModelForm):
@@ -152,6 +176,37 @@ class UsuarioForm(forms.ModelForm):
             'perfil': forms.Select(attrs={'class': 'form-select'}),
             'is_active': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['email'].required = True
+        self.fields['password'].required = self.instance._state.adding
+
+    def clean_email(self):
+        email = self.cleaned_data.get('email', '').strip().lower()
+        if not email:
+            raise forms.ValidationError('O e-mail é obrigatório.')
+        duplicados = User.objects.filter(email__iexact=email)
+        if self.instance.pk:
+            duplicados = duplicados.exclude(pk=self.instance.pk)
+        if duplicados.exists():
+            raise forms.ValidationError('Já existe um usuário com este e-mail.')
+        return email
+
+    def clean(self):
+        cleaned = super().clean()
+        password = cleaned.get('password')
+        if password:
+            for field in ('username', 'email', 'first_name', 'last_name'):
+                if field in cleaned:
+                    setattr(self.instance, field, cleaned[field])
+            try:
+                validate_password(password, user=self.instance)
+            except ValidationError as error:
+                self.add_error('password', error)
+        elif self.instance._state.adding:
+            self.add_error('password', 'A senha é obrigatória para novos usuários.')
+        return cleaned
 
     def save(self, commit=True):
         user = super().save(commit=False)
