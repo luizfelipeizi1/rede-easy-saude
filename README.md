@@ -1,4 +1,4 @@
-# Rede Easy Saúde — Sistema de Gestão de Estoque
+# Rede Easy Saúde / Sistema de Gestão de Estoque
 
 Aplicação web Django para gerenciar produtos, acompanhar movimentações e níveis de estoque, e gerar relatórios.
 
