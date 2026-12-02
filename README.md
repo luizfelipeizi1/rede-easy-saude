@@ -1,103 +1,97 @@
-# Rede Easy Saúde / Sistema de Gestão de Estoque
+# Rede Easy Saúde — Sistema de Gestão de Estoque
 
-Aplicação web Django para gerenciar produtos, acompanhar movimentações e níveis de estoque, e gerar relatórios.
+Projeto acadêmico da disciplina PEX0162 — Engenharia de Software, da Universidade Federal Rural do Semi-Árido (UFERSA), campus Pau dos Ferros.
 
-Projeto final de Engenharia de Software · UFERSA · Pau dos Ferros-RN · Novembro/2026
-**Equipe:** Huliane Medeiros · Pedro Henrique · Rafael Fernandes · Luiz Felipe Izidro
+## Objetivo
 
----
+Oferecer uma aplicação web para registrar e acompanhar produtos e movimentações de estoque em uma unidade de saúde, mantendo saldo, histórico e alertas de reposição em um único sistema.
 
-## Stack
-- **Backend:** Python 3.x + Django 5.x + Django REST Framework
-- **ORM:** Django ORM
-- **Banco:** SQLite (configuração atual)
-- **Frontend:** HTML5 + CSS3 + JavaScript (sem framework externo)
-- **Relatórios:** ReportLab (PDF) + csv nativo (CSV)
+## Problema
 
----
+O controle manual ou disperso de materiais dificulta identificar saldos, rastrear entradas e saídas e perceber itens abaixo do mínimo. O sistema busca apoiar essas tarefas com cadastro centralizado, histórico associado a usuário e consulta de estoque. Esta descrição registra o problema atendido pelo produto; não substitui um levantamento original de requisitos, que não está disponível no repositório.
 
-## Requisitos implementados
+## Principais funcionalidades
 
-| Código | Requisito | Status |
-|--------|-----------|--------|
-| RF01 | Cadastro, edição e listagem de produtos | ✅ |
-| RF02 | Registro de entradas e saídas | ✅ |
-| RF03 | Atualização de quantidades em tempo real | ✅ |
-| RF04 | Consulta do histórico de movimentações | ✅ |
-| RF05 | Alerta de estoque mínimo | ✅ |
-| RF06 | Ajuste de estoque com observação obrigatória | ✅ |
-| RF07 | Geração e exportação de relatórios (PDF e CSV) | ✅ |
-| RF08 | Cadastro, edição e desativação de usuários | ✅ |
-| RNF01 | Python + Django no backend | ✅ |
-| RNF02 | SQLite (configurado; MySQL ainda não configurado nesta versão) | ✅ |
-| RNF03 | Interface HTML5/CSS3/JS | ✅ |
-| RNF04 | Versionado em Git/GitHub | ✅ |
-| RNF05 | Performance: registro < 2min, consulta < 1s | ✅ |
-| RNF06 | Senhas criptografadas + controle por perfil | ✅ |
+- Autenticação por e-mail e senha, com perfis de Responsável e Gestor.
+- Cadastro, edição, busca, consulta e desativação de produtos; geração automática de SKU quando não informado.
+- Registro de entradas, saídas e ajustes, com usuário, data/hora e observação; ajustes exigem justificativa.
+- Atualização do saldo junto com o registro da movimentação e bloqueio de saídas acima do saldo disponível.
+- Consulta do estoque, pesquisa por produto/SKU, alertas de estoque mínimo e painel com resumos.
+- Histórico pesquisável de movimentações.
+- Administração de usuários por Gestores e exportação de relatórios de movimentações em PDF e CSV.
+- Endpoint autenticado para consulta do saldo de um produto.
 
-**Casos de Uso:** UC-1 (Login) · UC-2 (Cadastrar Produto) · UC-3 (Movimentação) · UC-4 (Acompanhamento) · UC-5 (Relatório)
+O cadastro de produto e os relatórios operam com informações de identificação, quantidades e movimentações, conforme o comportamento atual do sistema.
 
----
+## Tecnologias
 
-## Instalação e execução
-
-Requisitos: Python compatível com a versão do Django indicada em requirements.txt.
-
-No PowerShell do Windows, crie e ative um ambiente virtual e instale as dependências:
-
-    python -m venv .venv
-    .\.venv\Scripts\Activate.ps1
-    python -m pip install -r requirements.txt
-
-Defina DJANGO_SECRET_KEY no terminal antes de executar comandos Django. O comando abaixo gera uma chave local e a mantém somente na variável de ambiente da sessão atual; não a copie para arquivos versionados:
-
-    $env:DJANGO_SECRET_KEY = (python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())")
-
-Em seguida, crie o banco local, os usuários e os dados de exemplo:
-
-    python manage.py migrate
-    python setup_inicial.py
-    python manage.py runserver
-
-setup_inicial.py solicita e confirma uma senha própria para cada usuário novo, sem exibi-la no terminal. Se um usuário já existir, o script preserva a senha existente. Cada integrante deve configurar sua própria DJANGO_SECRET_KEY e seu próprio banco local.
-
-Acesse: http://127.0.0.1:8000/
-
-A configuração atual usa SQLite. Não armazene chaves ou senhas em arquivos versionados; configure segredos no ambiente local ou em um gerenciador de segredos.
-
----
+- Python 3.x e Django 5.2 ou superior.
+- Django REST Framework listado nas dependências; o endpoint de saldo atual retorna JSON pelo Django.
+- SQLite como banco configurado atualmente; `mysqlclient` também consta em `requirements.txt`, mas não há configuração de MySQL em `core/settings.py`.
+- Templates Django, HTML, CSS e JavaScript sem framework de frontend.
+- ReportLab para PDF e biblioteca padrão `csv` para CSV.
+- Git e GitHub para versionamento.
 
 ## Estrutura do projeto
 
-```
-projeto final Rede Easy Saúde/
-├── core/               # Configurações Django
-│   ├── settings.py
-│   └── urls.py
-├── estoque/            # App principal
-│   ├── models.py       # Usuario, Produto, Movimentacao
-│   ├── views.py        # Todas as views (UC-1 a UC-5 + RF08)
-│   ├── forms.py        # Formulários validados
-│   ├── urls.py         # Rotas
-│   ├── backends.py     # Autenticação por e-mail
-│   ├── decorators.py   # @gestor_required
-│   └── relatorio.py    # Geração PDF e CSV
-├── templates/estoque/  # Templates HTML
-├── static/             # CSS e JS
-├── setup_inicial.py    # Seed de dados
-└── requirements.txt
+```text
+.
+├── core/                   # Configurações, URLs e pontos de entrada WSGI/ASGI
+├── docs/                   # Arquitetura, backlog e evolução acadêmica
+├── estoque/                # Aplicação Django: modelos, formulários, views e regras
+│   └── migrations/         # Histórico de migrações do banco
+├── static/                 # CSS e JavaScript
+├── templates/              # Templates HTML Django
+│   └── estoque/
+├── manage.py               # CLI do Django
+├── requirements.txt        # Dependências Python
+└── setup_inicial.py        # Criação interativa de usuários e dados de exemplo
 ```
 
----
+## Arquitetura geral
 
-## Perfis de acesso (RNF06)
+Aplicação Django monolítica organizada em um projeto (`core`) e um app de domínio (`estoque`). As views autenticam e validam as requisições, os formulários validam entradas, os modelos encapsulam regras de estoque e o ORM persiste os dados no SQLite. A interface é renderizada por templates Django; CSS e JavaScript ficam em `static/`. As rotas estão em `core/urls.py` e `estoque/urls.py`.
 
-| Funcionalidade | Responsável | Gestor |
-|---------------|-------------|--------|
-| Login | ✅ | ✅ |
-| Cadastrar produto | ✅ | ✅ |
-| Registrar movimentação | ✅ | ✅ |
-| Consultar estoque | ✅ | ✅ |
-| Gerar relatório (PDF/CSV) | ✗ | ✅ |
-| Gerenciar usuários | ✗ | ✅ |
-| Desativar produto | ✗ | ✅ |
+O fluxo de movimentação aplica a alteração do saldo e grava seu histórico na mesma transação. O desenho, componentes e limites conhecidos estão em [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
+
+## Instalação e execução local
+
+Requisitos: Python compatível com Django 5.2+. No PowerShell do Windows, na pasta do projeto:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+$env:DJANGO_SECRET_KEY = (python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())")
+python manage.py migrate
+python setup_inicial.py
+python manage.py runserver
+```
+
+`setup_inicial.py` solicita senhas próprias, confirma-as sem exibi-las e preserva a senha de contas que já existam. Use uma chave secreta local e não a registre em arquivos versionados. Acesse `http://127.0.0.1:8000/`; esse endereço serve apenas para execução na própria máquina e não é um protótipo público.
+
+## Protótipo navegável
+
+**Pendente:** não foi localizado um endereço público de protótipo ou implantação navegável nos arquivos e referências disponíveis do projeto. A equipe precisa publicar a aplicação e registrar aqui a URL pública. O endereço local acima não é acessível externamente.
+
+## Documentação acadêmica
+
+- [Arquitetura](docs/ARQUITETURA.md)
+- [Backlog consolidado a partir do código](docs/BACKLOG.md)
+- [Evolução do projeto](docs/EVOLUCAO.md)
+
+Os requisitos originais e os artefatos específicos da Unidade II não foram localizados. Os documentos indicam explicitamente onde o histórico não pode ser confirmado.
+
+## Integrantes e responsabilidades
+
+- **Luiz Felipe Izidro da Silva** (GitHub e testes)
+- **Pedro Henrique Duarte de Andrade** (Backend e levantamento de requisitos)
+- **Rafael Fernandes da Costa** (Banco de dados e interface)
+
+## Status atual do desenvolvimento
+
+Os fluxos centrais de autenticação, produtos, movimentações, consulta de estoque, usuários e relatórios estão implementados no código. Há testes automatizados em `estoque/tests.py`, mas a execução deles não foi aferida nesta revisão documental. O projeto está configurado para execução local com SQLite; não foi localizada publicação pública do sistema. O backlog original, os requisitos anteriores e a URL pública do protótipo permanecem pendentes de confirmação pela equipe.
+
+## Dados de produto e relatórios
+
+O cadastro e a edição de produtos não incluem valores monetários. Os relatórios PDF e CSV continuam apresentando produtos, quantidades e histórico de movimentações, sem cálculos de valores financeiros.
