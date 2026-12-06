@@ -1,4 +1,4 @@
-# Arquitetura — Rede Easy Saúde
+# Arquitetura / Rede Easy Saúde
 
 Este documento descreve a arquitetura observável no código atual. Não há registro de versões arquiteturais anteriores suficiente para reconstruir decisões históricas.
 
