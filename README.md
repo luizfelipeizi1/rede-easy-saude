@@ -72,7 +72,15 @@ python manage.py runserver
 
 ## Protótipo navegável
 
-**Pendente:** não foi localizado um endereço público de protótipo ou implantação navegável nos arquivos e referências disponíveis do projeto. A equipe precisa publicar a aplicação e registrar aqui a URL pública. O endereço local acima não é acessível externamente.
+O Rede Easy Saúde possui uma aplicação web funcional, executada localmente no ambiente de desenvolvimento da equipe.
+
+Para acessar o sistema, é necessário configurar o ambiente Python, instalar as dependências e iniciar o servidor Django por meio do arquivo `Iniciar Sistema.bat` ou pelo terminal.
+
+Após a inicialização, a aplicação fica disponível no endereço:
+
+`http://127.0.0.1:8000/`
+
+**Observação:** o sistema não possui hospedagem pública nesta etapa. O endereço informado é local e pode ser acessado somente no computador em que o servidor estiver sendo executado.
 
 ## Documentação acadêmica
 
@@ -80,7 +88,33 @@ python manage.py runserver
 - [Backlog consolidado a partir do código](docs/BACKLOG.md)
 - [Evolução do projeto](docs/EVOLUCAO.md)
 
-Os requisitos originais e os artefatos específicos da Unidade II não foram localizados. Os documentos indicam explicitamente onde o histórico não pode ser confirmado.
+## Evolução a partir da Unidade II
+
+A Unidade II foi responsável pelo levantamento inicial dos requisitos, definição da visão e do escopo do sistema, detalhamento dos casos de uso e elaboração dos modelos de dados e diagramas.
+
+O documento original da Unidade II, intitulado **Documento de Visão e Escopo, Detalhamento de Casos de Uso e Levantamento de Requisitos**, elaborado em novembro de 2026, reúne os principais artefatos produzidos pela equipe durante essa etapa.
+
+Entre os materiais desenvolvidos estão:
+
+- Documento de Visão e Escopo, com a contextualização do problema, objetivos de negócio, métricas de sucesso, riscos e limitações.
+- Levantamento de requisitos funcionais e não funcionais (RF01 a RF08 e RNF01 a RNF06).
+- Detalhamento de cinco casos de uso: Fazer Login, Cadastrar Produto, Registrar Movimentação, Consultar Acompanhamento de Estoque e Gerar Relatório de Movimentações.
+- Levantamento de informações por meio de reuniões e análise dos procedimentos de estoque.
+- Diagrama de Classes.
+- Diagrama Entidade-Relacionamento (DER).
+- Diagrama de Casos de Uso.
+
+Na Unidade III, esses artefatos serviram como referência para a evolução da proposta em uma aplicação web funcional, com implementação das funcionalidades de gerenciamento de produtos, movimentações de estoque, autenticação, acompanhamento e geração de relatórios.
+
+A documentação atual relaciona os requisitos inicialmente levantados às funcionalidades desenvolvidas, identificando o que foi implementado, parcialmente implementado ou permanece como melhoria futura.
+
+Também foram registradas as diferenças entre o planejamento inicial e as decisões adotadas durante a implementação, mantendo a rastreabilidade da evolução do projeto.
+
+### Adaptações realizadas durante a implementação
+
+Durante o desenvolvimento, algumas decisões técnicas foram ajustadas em relação ao planejamento inicial. Um exemplo é a tecnologia de banco de dados: a proposta da Unidade II previa MySQL, enquanto a implementação atual utiliza SQLite para armazenamento local.
+
+Essas adaptações fazem parte da evolução do projeto e são documentadas para manter a transparência entre os requisitos originais, as decisões técnicas e a solução efetivamente desenvolvida.
 
 ## Integrantes e responsabilidades
 
@@ -90,7 +124,15 @@ Os requisitos originais e os artefatos específicos da Unidade II não foram loc
 
 ## Status atual do desenvolvimento
 
-Os fluxos centrais de autenticação, produtos, movimentações, consulta de estoque, usuários e relatórios estão implementados no código. Há testes automatizados em `estoque/tests.py`, mas a execução deles não foi aferida nesta revisão documental. O projeto está configurado para execução local com SQLite; não foi localizada publicação pública do sistema. O backlog original, os requisitos anteriores e a URL pública do protótipo permanecem pendentes de confirmação pela equipe.
+O Rede Easy Saúde possui os principais fluxos da aplicação implementados, incluindo autenticação de usuários, cadastro e gerenciamento de produtos, registro de entradas, saídas e ajustes de estoque, atualização automática das quantidades, acompanhamento dos níveis de estoque, alertas de reposição, histórico de movimentações e geração de relatórios em PDF e CSV.
+
+A aplicação utiliza Python e Django no backend, HTML5, CSS3 e JavaScript na interface, com armazenamento de dados em SQLite. O sistema conta com controle de acesso por perfil de usuário (Gestor e Responsável pelo Estoque), além de validações para garantir a integridade das movimentações.
+
+O projeto possui uma suíte de testes automatizados em `estoque/tests.py`. Na validação da versão local de desenvolvimento, foram executados 26 testes, todos aprovados.
+
+A documentação também contempla os artefatos desenvolvidos na Unidade II, incluindo o documento de visão e escopo, levantamento de requisitos funcionais e não funcionais, detalhamento dos casos de uso e diagramas de modelagem. Esses materiais foram utilizados como referência para acompanhar a evolução dos requisitos até a implementação da aplicação na Unidade III.
+
+Atualmente, o sistema está disponível para execução local por meio do servidor Django, utilizando o arquivo `Iniciar Sistema.bat` ou os comandos de execução pelo terminal. Ainda não possui hospedagem pública, sendo necessário iniciar o servidor no computador para acessar a aplicação.
 
 ## Dados de produto e relatórios
 
