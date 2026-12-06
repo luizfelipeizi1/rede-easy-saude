@@ -1,4 +1,4 @@
-# Evolução do projeto — Rede Easy Saúde
+# Evolução do projeto / Rede Easy Saúde
 
 ## Base documental e limites
 
