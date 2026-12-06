@@ -1,4 +1,4 @@
-# Backlog consolidado — Rede Easy Saúde
+# Backlog consolidado / Rede Easy Saúde
 
 ## Critério de reconstrução
 
