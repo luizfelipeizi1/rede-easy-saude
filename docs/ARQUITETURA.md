@@ -1,6 +1,22 @@
 # Arquitetura / Rede Easy Saúde
 
-Este documento descreve a arquitetura observável no código atual. Não há registro de versões arquiteturais anteriores suficiente para reconstruir decisões históricas.
+## Relação com a modelagem da Unidade II
+
+A arquitetura atual foi desenvolvida tendo como referência os artefatos produzidos na Unidade II, que incluíram o diagrama de classes, o Diagrama Entidade-Relacionamento (DER) e o diagrama de casos de uso.
+
+Os modelos inicialmente propostos foram utilizados como base para a implementação das entidades e regras de negócio no Django ORM.
+
+A relação entre os casos de uso originais e os componentes atuais pode ser observada da seguinte forma:
+
+| Caso de uso original | Componentes atuais relacionados |
+|---|---|
+| UC-1 — Fazer Login | Backends de autenticação, views e decorators |
+| UC-2 — Cadastrar Produto | Model Produto, ProdutoForm e views de produtos |
+| UC-3 — Registrar Movimentação | Model Movimentacao, MovimentacaoForm e aplicação transacional |
+| UC-4 — Consultar Acompanhamento de Estoque | Views de estoque, consultas ORM e alertas de estoque mínimo |
+| UC-5 — Gerar Relatório de Movimentações | Views de relatórios e módulo relatorio.py |
+
+Os diagramas originais devem ser interpretados como registros da modelagem realizada na Unidade II. A estrutura implementada na Unidade III apresenta adaptações decorrentes das decisões técnicas tomadas durante o desenvolvimento.
 
 ## Tecnologias
 
@@ -131,8 +147,16 @@ flowchart TD
     L -- Sim --> M[Commit e redirecionamento]
 ```
 
-## Limites arquiteturais observados
+## Limitações arquiteturais e considerações para evolução
 
-- O banco configurado para desenvolvimento é SQLite; MySQL não está configurado, apesar do driver listado nas dependências.
-- `DEBUG=True` e `ALLOWED_HOSTS=['*']` em `core/settings.py` indicam configuração que precisa ser ajustada antes de uma publicação de produção.
-- Não foi localizada configuração de deploy ou URL pública do sistema.
+A arquitetura atual atende às necessidades de execução local do Rede Easy Saúde. Entretanto, foram identificados alguns pontos que devem ser considerados em futuras evoluções e em uma eventual implantação em ambiente de produção.
+
+- **Banco de dados:** a aplicação utiliza SQLite na configuração atual. Embora o MySQL tenha sido previsto no requisito RNF02 da Unidade II e seu driver esteja listado nas dependências, sua configuração não faz parte da implementação atual.
+
+- **Segurança para produção:** as configurações `DEBUG=True` e `ALLOWED_HOSTS=['*']`, presentes em `core/settings.py`, são destinadas ao ambiente de desenvolvimento e devem ser revisadas antes de uma implantação pública.
+
+- **Concorrência nas operações:** as movimentações utilizam transações atômicas e `select_for_update()` para proteger a atualização do estoque. Entretanto, o comportamento de bloqueio de registros depende do banco de dados utilizado, devendo ser reavaliado caso a aplicação passe a utilizar MySQL.
+
+- **Implantação:** não foi identificada uma configuração de hospedagem ou disponibilização pública da aplicação. Atualmente, o sistema é executado localmente por meio do servidor Django.
+
+Esses pontos representam oportunidades de evolução arquitetural, especialmente em relação à escalabilidade, à segurança de implantação e à utilização de um banco de dados adequado para ambientes compartilhados.
