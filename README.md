@@ -8,7 +8,7 @@ Oferecer uma aplicação web para registrar e acompanhar produtos e movimentaç�
 
 ## Problema
 
-O controle manual ou disperso de materiais dificulta identificar saldos, rastrear entradas e saídas e perceber itens abaixo do mínimo. O sistema busca apoiar essas tarefas com cadastro centralizado, histórico associado a usuário e consulta de estoque. Esta descrição registra o problema atendido pelo produto; não substitui um levantamento original de requisitos, que não está disponível no repositório.
+O controle manual ou disperso de materiais dificulta identificar saldos, rastrear entradas e saídas e perceber produtos abaixo do estoque mínimo. Essa necessidade foi identificada durante o levantamento de requisitos da Unidade II, que apontou problemas de padronização, lentidão nos registros e erros na atualização das quantidades disponíveis. O Rede Easy Saúde foi desenvolvido para centralizar essas operações, facilitar consultas e manter um histórico das movimentações realizadas.
 
 ## Principais funcionalidades
 
@@ -128,12 +128,8 @@ O Rede Easy Saúde possui os principais fluxos da aplicação implementados, inc
 
 A aplicação utiliza Python e Django no backend, HTML5, CSS3 e JavaScript na interface, com armazenamento de dados em SQLite. O sistema conta com controle de acesso por perfil de usuário (Gestor e Responsável pelo Estoque), além de validações para garantir a integridade das movimentações.
 
-O projeto possui uma suíte de testes automatizados em `estoque/tests.py`. Na validação da versão local de desenvolvimento, foram executados 26 testes, todos aprovados.
+O projeto possui uma suíte de testes automatizados em `estoque/tests.py`. Na última validação automatizada registrada do ambiente local, foram executados 26 testes, todos aprovados.
 
 A documentação também contempla os artefatos desenvolvidos na Unidade II, incluindo o documento de visão e escopo, levantamento de requisitos funcionais e não funcionais, detalhamento dos casos de uso e diagramas de modelagem. Esses materiais foram utilizados como referência para acompanhar a evolução dos requisitos até a implementação da aplicação na Unidade III.
 
 Atualmente, o sistema está disponível para execução local por meio do servidor Django, utilizando o arquivo `Iniciar Sistema.bat` ou os comandos de execução pelo terminal. Ainda não possui hospedagem pública, sendo necessário iniciar o servidor no computador para acessar a aplicação.
-
-## Dados de produto e relatórios
-
-O cadastro e a edição de produtos não incluem valores monetários. Os relatórios PDF e CSV continuam apresentando produtos, quantidades e histórico de movimentações, sem cálculos de valores financeiros.
