@@ -1,76 +1,150 @@
 # Backlog consolidado / Rede Easy Saúde
 
-## Critério de reconstrução
+## Origem e critério de consolidação
 
-O repositório não contém um backlog original, registro de prioridades ou documento de requisitos datado. Portanto, as histórias abaixo foram consolidadas a partir do comportamento e das referências encontradas no código atual; não afirmam que esses textos, prioridades ou critérios existiam em etapas anteriores. Os identificadores `US-01` a `US-08` e as prioridades são uma organização documental criada para esta entrega. As prioridades são sugestões para ordenação do escopo, não prioridades históricas. “Implementado” significa que há evidência correspondente no código, não que a funcionalidade tenha sido executada nesta revisão.
+Este backlog foi elaborado com base no documento original da Unidade II, intitulado **Documento de Visão e Escopo, Detalhamento de Casos de Uso e Levantamento de Requisitos**, produzido pela equipe em novembro de 2026.
 
-| ID | História de usuário | Prioridade documental | Status no código | Evidências |
-|---|---|---:|---|---|
-| US-01 | Como usuário, quero entrar com e-mail e senha para acessar as funções permitidas ao meu perfil. | P1 | Implementado | [Login e rotas protegidas](../estoque/views.py#L25), [backend por e-mail](../estoque/backends.py#L5), [testes de autenticação](../estoque/tests.py#L96) |
-| US-02 | Como responsável pelo estoque, quero cadastrar, localizar, consultar e editar produtos para manter o catálogo atualizado. | P1 | Implementado | [Formulário de produto](../estoque/forms.py#L29), [views de produtos](../estoque/views.py#L93), [modelo Produto](../estoque/models.py#L80) |
-| US-03 | Como responsável pelo estoque, quero registrar entradas e saídas para manter o saldo atual e um histórico associado ao usuário. | P1 | Implementado | [View de movimentação](../estoque/views.py#L187), [regra transacional](../estoque/models.py#L200), [testes de integridade](../estoque/tests.py#L241) |
-| US-04 | Como responsável pelo estoque, quero ajustar o saldo com justificativa para corrigir divergências de inventário de forma rastreável. | P1 | Implementado | [Validação do ajuste](../estoque/forms.py#L85), [modelo Movimentacao](../estoque/models.py#L145), [testes de estoque](../estoque/tests.py#L283) |
-| US-05 | Como usuário, quero consultar os saldos e identificar itens no limite mínimo para apoiar reposições. | P1 | Implementado | [Dashboard e alertas](../estoque/views.py#L50), [consulta de estoque](../estoque/views.py#L237), [regra de estoque crítico](../estoque/models.py#L114) |
-| US-06 | Como usuário, quero pesquisar o histórico por produto e tipo para localizar movimentações anteriores. | P1 | Implementado | [Listagem e filtros](../estoque/views.py#L218), [rota de movimentações](../estoque/urls.py#L22) |
-| US-07 | Como Gestor, quero administrar usuários e exportar relatórios filtrados para acompanhar a operação. | P2 | Implementado | [Gestão de usuários e relatórios](../estoque/views.py#L253), [formulário de usuário](../estoque/forms.py#L148), [geração PDF/CSV](../estoque/relatorio.py#L22) |
-| US-08 | Como usuário autenticado, quero consultar o saldo de um produto em formato JSON para apoiar atualizações da interface. | P2 | Implementado | [Endpoint de saldo](../estoque/views.py#L393), [rota da API](../estoque/urls.py#L39) |
+O material de referência apresenta os requisitos funcionais (RF01 a RF08), os requisitos não funcionais (RNF01 a RNF06), cinco casos de uso detalhados e os artefatos de modelagem do sistema.
+
+A partir desses requisitos e da análise do código-fonte atual, foram organizadas as histórias de usuário apresentadas neste documento, estabelecendo uma relação entre as necessidades inicialmente levantadas e as funcionalidades desenvolvidas na Unidade III.
+
+Os identificadores US-01 em diante, as prioridades P1 e P2 e os critérios de aceitação foram organizados para esta documentação acadêmica. Eles representam uma consolidação do escopo, não uma reprodução literal de um backlog histórico.
+
+O status de cada história foi definido considerando as evidências encontradas na implementação atual. Os requisitos planejados também são apresentados separadamente daqueles efetivamente implementados, evitando confundir o escopo inicial com o resultado do desenvolvimento.
+
+## Quadro de histórias de usuário e rastreabilidade
+
+As histórias de usuário foram organizadas a partir dos requisitos funcionais da Unidade II e das funcionalidades identificadas na implementação da Unidade III. A prioridade apresentada é uma organização documental proposta pela equipe, não uma prioridade histórica.
+
+| ID | História de usuário | Requisito de origem / Caso de uso | Prioridade | Status no código | Evidências |
+|---|---|---|---|---|---|
+| US-01 | Como usuário, quero entrar com e-mail e senha para acessar as funcionalidades permitidas ao meu perfil. | RNF06 / UC-1 | P1 | Implementado | [Autenticação](../estoque/backends.py), [Views](../estoque/views.py) e [Testes](../estoque/tests.py) |
+| US-02 | Como responsável pelo estoque ou Gestor, quero cadastrar, consultar, pesquisar e editar produtos para manter o catálogo atualizado. | RF01 / UC-2 | P1 | Implementado | [ProdutoForm](../estoque/forms.py), [Modelo Produto](../estoque/models.py) e [Views](../estoque/views.py) |
+| US-03 | Como responsável pelo estoque, quero registrar entradas e saídas para manter as quantidades disponíveis atualizadas e o histórico de movimentações. | RF02 e RF03 / UC-3 | P1 | Implementado | [Modelo Movimentacao](../estoque/models.py), [Views](../estoque/views.py) e [Testes](../estoque/tests.py) |
+| US-04 | Como responsável pelo estoque, quero realizar ajustes com justificativa para corrigir divergências de inventário de forma rastreável. | RF06 / UC-3 | P1 | Implementado | [Formulário de movimentação](../estoque/forms.py), [Modelo Movimentacao](../estoque/models.py) e [Testes](../estoque/tests.py) |
+| US-05 | Como usuário, quero consultar os saldos e identificar produtos em alerta quando atingirem o limite mínimo para apoiar as reposições. | RF05 / UC-4 | P1 | Implementado | [Views](../estoque/views.py), [Context Processor](../estoque/context_processors.py) e [Dashboard](../templates/estoque/dashboard.html) |
+| US-06 | Como usuário, quero consultar e pesquisar o histórico de movimentações para localizar operações realizadas anteriormente. | RF04 / UC-4 | P1 | Implementado | [Views](../estoque/views.py), [Rotas](../estoque/urls.py) e [Histórico](../templates/estoque/movimentacao_list.html) |
+| US-07 | Como Gestor, quero cadastrar, editar e desativar usuários para controlar o acesso ao sistema conforme os perfis definidos. | RF08 / Administração do Django | P2 | Implementado | [Views](../estoque/views.py), [Formulários](../estoque/forms.py), [Decorators](../estoque/decorators.py) e [Admin](../estoque/admin.py) |
+| US-08 | Como Gestor, quero gerar e exportar relatórios de movimentações por período para acompanhar as operações do estoque. | RF07 / UC-5 | P2 | Implementado | [Views](../estoque/views.py) e [Módulo de relatórios](../estoque/relatorio.py) |
+| US-09 | Como usuário autenticado, quero consultar o saldo de um produto por meio de uma resposta JSON para apoiar consultas da interface. | Funcionalidade identificada na implementação, sem requisito original específico | P2 | Implementado | [Endpoint de saldo](../estoque/views.py) e [Rotas](../estoque/urls.py) |
+
+**Legenda de prioridades:** P1 representa funcionalidades essenciais ao fluxo principal do estoque; P2 representa funcionalidades complementares de administração e consulta.
+
+**Legenda de status:** Implementado indica que existe evidência correspondente no código atual. Esse status não substitui a validação funcional e os testes de aceitação.
+
+## Rastreabilidade dos requisitos não funcionais
+
+Os requisitos não funcionais foram definidos originalmente na Unidade II e analisados em relação às tecnologias e configurações utilizadas na implementação atual.
+
+| Código | Requisito original | Situação atual | Evidência ou observação |
+|---|---|---|---|
+| RNF01 | O backend deve utilizar Python e Django, oferecendo ORM e autenticação. | Implementado | Utilização do Django, Django ORM e sistema de autenticação. |
+| RNF02 | O sistema deve armazenar os dados em banco relacional MySQL. | Adaptado | A implementação atual utiliza SQLite. O MySQL não está configurado no projeto. |
+| RNF03 | A interface deve utilizar HTML5, CSS3 e JavaScript. | Implementado | Templates Django, folhas de estilo CSS e scripts JavaScript. |
+| RNF04 | O código-fonte deve ser versionado com Git e GitHub. | Implementado | Repositório do projeto disponível no GitHub. |
+| RNF05 | O registro de entradas e saídas deve ocorrer em até 2 minutos e as consultas aos relatórios devem ser exibidas em até 1 segundo. | Não validado | São metas definidas na Unidade II. Não há medições de desempenho documentadas que comprovem seu atendimento. |
+| RNF06 | As senhas devem ser armazenadas de forma protegida e o acesso deve respeitar os perfis Gestor e Responsável pelo Estoque. | Implementado | Hash de senhas, autenticação e controle de permissões por perfil. |
+
+**Observação:** a situação dos requisitos representa a análise da implementação atual. O RNF02 registra uma adaptação tecnológica em relação ao planejamento inicial. O RNF05 depende de testes específicos de desempenho para ser validado.
 
 ## Critérios de aceitação derivados do comportamento atual
 
-Os critérios seguintes tornam verificável o escopo observado. Eles não devem ser tratados como transcrição de uma especificação anterior.
+Os critérios de aceitação apresentados a seguir foram definidos a partir dos requisitos da Unidade II e do comportamento identificado na implementação da Unidade III. Eles servem como referência para verificar as funcionalidades do sistema e não representam uma transcrição literal de uma especificação anterior.
 
 ### US-01 — Autenticação e perfil
 
-- E-mail e senha válidos iniciam sessão e encaminham o usuário ao painel.
+- E-mail e senha válidos iniciam uma sessão e permitem o acesso ao painel.
 - Credenciais inválidas não autenticam o usuário.
-- Páginas protegidas exigem autenticação; funções de gestão são limitadas ao perfil Gestor/superusuário.
-- Encerrar sessão é uma operação POST.
+- Páginas protegidas exigem autenticação.
+- Funcionalidades administrativas e de gestão são restritas ao perfil Gestor, conforme as permissões implementadas.
+- O encerramento da sessão é realizado por uma operação POST.
 
-### US-02 — Produtos
+### US-02 — Cadastro e gerenciamento de produtos
 
-- Usuário autenticado consegue criar produto com nome e categoria e consultar/editar seus dados.
-- SKU pode ser informado ou gerado pelo sistema.
-- O saldo inicial, quando informado na criação, deve ser registrado como movimentação de entrada.
-- Gestor consegue ativar/desativar produto; produtos desativados não aparecem nas operações correntes.
+- Usuário autenticado consegue cadastrar produtos informando nome, categoria e quantidade inicial.
+- O código SKU pode ser informado ou gerado automaticamente pelo sistema.
+- O saldo inicial é registrado de acordo com as regras de movimentação implementadas.
+- Usuário autorizado consegue consultar e editar informações dos produtos.
+- Gestor consegue ativar e desativar produtos.
+- Produtos desativados não devem aparecer nas operações correntes de estoque.
 
-### US-03 — Entradas e saídas
+### US-03 — Registro de entradas e saídas
 
-- Uma entrada aumenta o saldo e cria histórico com produto, quantidade, usuário, tipo e data/hora.
-- Uma saída válida reduz o saldo e registra histórico.
-- Saída superior ao saldo disponível é recusada sem alteração parcial.
-- Quantidade deve ser positiva; alterações diretas no saldo fora de movimentação são recusadas.
+- Uma entrada aumenta o saldo do produto e registra a movimentação com identificação do produto, quantidade, usuário e data/hora.
+- Uma saída válida reduz o saldo disponível e registra o histórico correspondente.
+- Saídas superiores à quantidade disponível são recusadas.
+- A quantidade informada deve ser positiva.
+- A alteração do saldo e o registro da movimentação devem ocorrer de forma consistente, evitando atualização parcial.
 
-### US-04 — Ajustes
+### US-04 — Ajustes de estoque
 
-- Ajuste define o novo saldo informado, preservando o registro histórico.
-- Ajuste sem observação ou com quantidade inválida é recusado.
-- Falha ao persistir a movimentação não deve deixar saldo alterado sem histórico.
+- O usuário autorizado consegue registrar ajustes de quantidade.
+- O ajuste atualiza o saldo para o valor informado, conforme a regra implementada.
+- Toda operação de ajuste deve possuir uma observação justificativa.
+- Ajustes com quantidade inválida ou sem justificativa são recusados.
+- Falhas na gravação da movimentação não devem deixar o saldo atualizado sem o respectivo histórico.
 
-### US-05 — Consulta e alertas
+### US-05 — Consulta e alertas de estoque
 
-- Usuário autenticado consegue pesquisar produtos e consultar saldos.
-- Produtos com saldo menor ou igual ao limite mínimo são identificados como críticos.
-- O painel apresenta resumos de produtos, movimentações recentes e alertas.
+- Usuário autenticado consegue pesquisar produtos e consultar suas quantidades disponíveis.
+- Produtos com quantidade disponível menor ou igual ao limite mínimo são identificados como produtos em alerta.
+- O sistema apresenta indicadores de alertas de estoque mínimo.
+- O usuário consegue acessar a área de acompanhamento para consultar os produtos que necessitam de reposição.
+- As informações de alerta são atualizadas conforme as movimentações registradas.
 
-### US-06 — Histórico
+### US-06 — Histórico de movimentações
 
-- Usuário autenticado consegue consultar movimentações e filtrar por texto de produto/SKU e tipo.
-- A listagem é paginada e exibe os registros mais recentes primeiro.
+- Usuário autenticado consegue consultar o histórico de movimentações.
+- A pesquisa permite localizar operações por nome do produto ou código SKU.
+- O usuário consegue filtrar as movimentações por tipo: Entrada, Saída ou Ajuste.
+- Os registros apresentam data/hora, produto, quantidade, usuário responsável e observação.
+- A listagem apresenta os registros mais recentes primeiro, conforme a consulta implementada.
 
-### US-07 — Gestão e relatórios
+### US-07 — Gerenciamento de usuários
 
-- Apenas Gestor/superusuário acessa administração de usuários e relatórios.
-- Gestor pode criar/editar usuários e ativar/desativar outras contas; não pode desativar a própria conta pela ação de alternância.
-- Relatórios podem ser filtrados por período, produto e tipo e exportados em PDF ou CSV.
+- Apenas Gestor ou superusuário autorizado consegue acessar as funcionalidades de gerenciamento de usuários.
+- O Gestor consegue cadastrar e editar usuários.
+- O Gestor consegue ativar ou desativar contas de outros usuários.
+- As permissões dos usuários respeitam os perfis Gestor e Responsável pelo Estoque.
+- O Gestor não consegue desativar a própria conta pela funcionalidade de alternância de status.
 
-### US-08 — API de saldo
+### US-08 — Geração e exportação de relatórios
 
-- Usuário autenticado consulta o saldo de um produto e recebe JSON com identificação, quantidade, limite mínimo e indicação de criticidade.
-- Produto inexistente responde como não encontrado; usuário não autenticado não acessa o endpoint.
+- Apenas Gestor autorizado consegue acessar a funcionalidade de relatórios.
+- O Gestor consegue consultar movimentações por período.
+- Os filtros disponíveis permitem selecionar os parâmetros de consulta implementados, como período, produto e tipo de movimentação.
+- O sistema permite exportar relatórios em PDF e CSV.
+- Os relatórios apresentam informações de produtos e movimentações para os critérios selecionados, o sistema informa a ausência de resultados.
+
+### US-09 — API de consulta de saldo
+
+Usuário autenticado consegue consultar o saldo de um produto pelo endpoint disponibilizado.
+
+A resposta apresenta dados de identificação do produto, quantidade atual, limite mínimo e indicação de alerta.
+
+A consulta a um produto inexistente retorna uma resposta de não encontrado.
+
+Usuários não autenticados não conseguem acessar o endpoint protegido.
+
+Rastreabilidade e validação dos testes
+
+Os critérios apresentados podem ser relacionados aos requisitos funcionais da Unidade II e às evidências de implementação encontradas no código atual.
+
+A suíte automatizada está localizada em estoque/tests.py. Na última execução registrada no ambiente local de desenvolvimento, foram identificados e executados 26 testes, todos aprovados.
+
+Esse resultado representa uma validação da suíte naquele ambiente e não constitui comprovação de atendimento às metas de desempenho previstas no RNF05.
 
 ## Pendências para validação pela equipe
 
-- Recuperar a especificação/backlog original, se existir, e comparar requisitos, IDs, prioridades e critérios com esta consolidação.
-- Confirmar com a equipe e com a disciplina as prioridades, os critérios oficiais e a rastreabilidade exigida para a Unidade II.
-- Executar a suíte de testes no ambiente de entrega e registrar versão do Python/Django e resultado; este documento não declara aprovação de testes.
-- Confirmar se há histórias planejadas que ainda não aparecem no código. Nenhuma funcionalidade futura foi presumida neste backlog.
+Confirmar com a equipe e com a disciplina as prioridades documentais P1 e P2, uma vez que elas representam uma organização do escopo realizada para esta entrega.
+
+Validar formalmente com os interessados os critérios de aceitação, especialmente campos obrigatórios, unicidade do SKU, permissões dos perfis, regras de ajuste e formatos de exportação.
+
+Registrar a versão do Python, a versão do Django, a data e os resultados da execução dos testes no ambiente de entrega.
+
+Realizar medições específicas para verificar as metas de desempenho estabelecidas no RNF05.
+
+Confirmar com a equipe se existem funcionalidades planejadas na Unidade III que ainda não foram representadas neste backlog.
+
+O backlog apresenta a relação entre os requisitos inicialmente levantados, os casos de uso e as funcionalidades identificadas na implementação atual. Funcionalidades futuras não comprovadas pelo código não foram classificadas como implementadas.
+
