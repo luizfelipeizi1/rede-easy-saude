@@ -1,6 +1,6 @@
 # Rede Easy Saúde / Sistema de Gestão de Estoque
 
-Projeto acadêmico da disciplina PEX0162 — Engenharia de Software, da Universidade Federal Rural do Semi-Árido (UFERSA), campus Pau dos Ferros.
+Projeto acadêmico da disciplina PEX0162 / Engenharia de Software, da Universidade Federal Rural do Semi-Árido (UFERSA), campus Pau dos Ferros.
 
 ## Objetivo
 
